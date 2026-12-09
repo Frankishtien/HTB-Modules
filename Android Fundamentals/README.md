@@ -117,8 +117,12 @@ Settings → About Device → Android Version
 ---
 ---
 
+## Second topic(Android Operating System)
 
-
+----
+----
+----
+----
 
 
 
@@ -379,6 +383,7 @@ Android's file structure is very similar to other Linux distributions. The direc
 
 
 
+---
 
 
 
@@ -388,6 +393,389 @@ Android's file structure is very similar to other Linux distributions. The direc
 
 <details>
   <summary>Android Apps & OS Security</summary>
+
+
+
+# Android Security Features
+
+## 1. Introduction
+
+Android applications are mainly developed using **Java** and **Kotlin**.
+
+When an application is built, the Android SDK combines the source code, resources, and other required files into an **APK (Android Package Kit)**.
+
+An APK is an archive that contains everything needed to install and run an Android application.
+
+### Main APK Components
+
+| Component | Description |
+|---|---|
+| `classes.dex` | Contains compiled application bytecode executed by Android Runtime (ART). |
+| `AndroidManifest.xml` | Contains application information, components, and permissions. |
+| `res/` | Contains application resources such as layouts, images, and strings. |
+| `lib/` | Contains native libraries, usually `.so` files. |
+
+Android uses several security features to protect applications, user data, and the operating system.
+
+The most important ones are:
+
+- Application Sandbox
+- Application Signing
+- Verified Boot
+
+
+
+<img width="1158" height="657" alt="image" src="https://github.com/user-attachments/assets/12dffd87-2365-4760-92bf-dad08ff2c0ec" />
+
+
+
+
+---
+
+## 2. Application Sandbox
+
+### What is an Application Sandbox?
+
+Android is based on the Linux operating system. It uses the Linux security model to isolate applications from each other.
+
+Think of each application as having its own private space. Other applications cannot access that space unless access is explicitly allowed.
+
+This security mechanism is called **Application Sandboxing**.
+
+### How Does It Work?
+
+Android assigns each application a unique Linux User ID (UID).
+
+This UID helps the Linux kernel control which files and resources an application can access.
+
+Each application also runs in its own process, providing memory isolation.
+
+For example:
+
+| Application | UID | Process |
+|---|---|---|
+| App 1 | `u0_a114` | 1466 |
+| App 2 | `u0_a119` | 1732 |
+
+Each application has its own private data directory:
+
+```text
+/data/data/com.example.app1/
+/data/data/com.example.app2/
+```
+
+<img width="1500" height="648" alt="image" src="https://github.com/user-attachments/assets/5e71e4a1-888b-4fea-97e6-e06751779acb" />
+
+
+By default, App 1 cannot access App 2's private files because they belong to different UIDs and are protected by filesystem permissions.
+
+### Practical Example
+
+We can inspect application directories using:
+
+```ruby
+ls -l /data/data/
+```
+
+Example output:
+
+```ruby
+drwx------ u0_a114 u0_a114 ... com.android.chrome
+drwx------ u0_a119 u0_a119 ... com.android.camera2
+```
+
+The output shows the directory owner and group.
+
+The permissions `drwx------` mean:
+
+- Owner: Read, write, and execute.
+- Group: No permissions.
+- Others: No permissions.
+
+This helps prevent unauthorized applications from accessing private application data.
+
+### Why Is This Important for Pentesting?
+
+During Android penetration testing, we may find applications storing sensitive information in their internal storage.
+
+The sandbox normally prevents other applications from reading these files.
+
+However, vulnerabilities in application components, such as improperly exposed Content Providers or insecure IPC implementations, may allow unauthorized access to application data.
+
+**Important:** Escaping the underlying Linux sandbox itself generally requires compromising the kernel or another privileged security boundary.
+
+---
+
+## 3. Additional Android Security Protections
+
+Android provides additional security mechanisms to strengthen application and system isolation.
+
+| Security Mechanism | Description |
+|---|---|
+| SELinux MAC | Enforces mandatory access control policies between applications and system resources. |
+| SELinux Sandbox Extension | Provides additional isolation between applications belonging to different physical users. |
+| seccomp-bpf | Restricts the system calls that an application is allowed to use. |
+| Individual SELinux Sandboxes | Provides SELinux isolation for non-privileged applications under specific conditions, including `targetSdkVersion >= 28`. |
+| Limited Filesystem View | Restricts direct access to certain filesystem locations. |
+
+### A. DAC vs. MAC
+
+Android uses different access control mechanisms.
+
+**Discretionary Access Control (DAC)**
+
+DAC controls access based on file ownership and permissions.
+
+For example:
+
+```bash
+-rw------- app_user app_user secret.txt
+```
+
+Only the owner can read and modify this file.
+
+**Mandatory Access Control (MAC)**
+
+MAC enforces security policies defined by the system.
+
+Even if traditional file permissions allow an operation, SELinux policies may still prevent it.
+
+### B. seccomp-bpf
+
+Applications interact with the Linux kernel through system calls (syscalls).
+
+Examples include:
+
+- `open()`
+- `read()`
+- `write()`
+
+The `seccomp-bpf` mechanism restricts which system calls an application can use.
+
+This reduces the attack surface if an application is compromised.
+
+### Important Note: World-Accessible Files
+
+Starting with `targetSdkVersion >= 28`, Android disallows the traditional approach of making application data world-accessible.
+
+This helps prevent malicious applications from accessing sensitive files belonging to other applications.
+
+---
+
+## 4. Application Signing
+
+### What Is Application Signing?
+
+Android requires APK files to be digitally signed before they can be installed on a device or uploaded to the Google Play Store.
+
+Application signing helps verify the integrity of an APK and establish the identity of its signing certificate.
+
+In simple terms, it helps detect unauthorized modifications to an application package.
+
+
+
+### APK Signature Schemes
+
+Android introduced different APK signature schemes over time.
+
+| Signature Scheme | Introduced In |
+|---|---|
+| v1 (JAR Signing) | Supported by older Android versions |
+| v2 | Android 7.0 |
+| v3 | Android 9 |
+| v4 | Android 11 |
+
+
+<img width="1500" height="1443" alt="image" src="https://github.com/user-attachments/assets/53fe0bdd-b27a-4a2f-8d72-b2063581b8a1" />
+
+
+
+### Main Differences
+
+**v1 - JAR Signing**
+
+- Uses the traditional JAR signing mechanism.
+- Does not cover every part of the APK, such as certain ZIP metadata.
+- Has security limitations that were addressed by newer schemes.
+
+**v2 and v3**
+
+- Provide stronger APK integrity verification.
+- Detect unauthorized modifications to the APK.
+- Help prevent attacks involving unauthorized DEX injection.
+
+**v4**
+
+- Uses a Merkle hash tree to verify APK integrity.
+- Stores its signature information in a separate file.
+- Requires a corresponding v2 or v3 signature.
+
+### Why Is This Important for Reverse Engineering?
+
+During Android application analysis, we may need to modify an APK.
+
+For example:
+
+1. Decompile the APK.
+2. Modify Smali code.
+3. Rebuild the APK.
+4. Sign the modified APK.
+5. Install it on an Android device.
+
+Modifying the APK invalidates its original signature, so we generally need to sign it again using our own key.
+
+### Tools Used for APK Signing
+
+| Tool | Purpose |
+|---|---|
+| `keytool` | Generates keys and manages Java keystores. |
+| `zipalign` | Optimizes the alignment of files inside an APK. |
+| `apksigner` | Signs APK files and verifies their signatures. |
+
+### Practical Example
+
+**Step 1: Create a Keystore**
+
+```bash
+keytool -genkey -v \
+-keystore key.keystore \
+-validity 1000 \
+-keyalg RSA \
+-alias mykey
+```
+
+<img width="1407" height="627" alt="image" src="https://github.com/user-attachments/assets/b3eb4c7b-3448-474b-afae-fd9e4870dae2" />
+
+
+> the values in orange HTB send it directly to tool by useing thes commands :
+> ```ruby
+> echo -e "password\npassword\njohn doe\ntest\ntest\ntest\ntest\ntest\nyes" > params.txt
+> cat params.txt | keytool -genkey -keystore key.keystore -validity 1000 -keyalg RSA -alias john
+> ```
+
+
+**Step 2: Align the APK**
+
+```bash
+zipalign -p -f -v 4 myapp.apk myapp_aligned.apk
+```
+
+**Step 3: Sign the APK**
+
+```bash
+apksigner sign \
+--ks key.keystore \
+myapp_aligned.apk
+```
+
+**Step 4: Verify the Signature**
+
+```bash
+apksigner verify --verbose myapp_aligned.apk
+```
+
+---
+
+## 5. Janus Vulnerability (CVE-2017-13156)
+
+### What Is Janus?
+
+Janus is a vulnerability affecting the APK Signature Scheme v1.
+
+It allowed attackers to inject malicious DEX code into certain APK files without invalidating their v1 signatures.
+
+### How Did It Work?
+
+The attack relied on weaknesses in how older Android versions handled APK files and their signatures.
+
+The attacker could:
+
+1. Obtain a legitimate APK signed using v1.
+2. Inject a malicious DEX file into the APK.
+3. Preserve the validity of the v1 signature in affected scenarios.
+4. Install and execute the modified application on a vulnerable device.
+
+The Android Runtime could then load the injected DEX code.
+
+### Affected Versions
+
+According to the module, devices running:
+
+- Android 5.0
+- Up to versions earlier than Android 8.1
+
+were affected when using Signature Scheme v1.
+
+### Why Is This Important?
+
+Janus demonstrates why APK integrity verification is important.
+
+Newer signature schemes, such as v2 and v3, provide stronger protection against unauthorized APK modifications.
+
+---
+
+## 6. Verified Boot
+
+### What Is Verified Boot?
+
+Verified Boot is an Android security feature designed to protect the integrity of the operating system.
+
+It ensures that the device boots using authorized and verified system components.
+
+### How Does It Work?
+
+During the boot process, each stage verifies the integrity and authenticity of the next stage.
+
+The process can be summarized as follows:
+
+1. The device starts booting.
+2. The bootloader checks the integrity of the next boot stage.
+3. Each stage verifies the following stage.
+4. If verification succeeds, the device continues booting.
+5. If verification fails, the device may refuse to boot or display a warning.
+
+
+<img width="1500" height="1775" alt="image" src="https://github.com/user-attachments/assets/f9321516-7757-4b7a-9b24-ea132aeb5d93" />
+
+
+
+
+This creates a chain of trust starting from the device's hardware root of trust.
+
+### Rollback Protection
+
+Verified Boot also supports Rollback Protection.
+
+Rollback Protection prevents attackers from installing older, vulnerable versions of the operating system.
+
+For example:
+
+Imagine that Android releases a security update that fixes a vulnerability.
+
+An attacker may try to downgrade the device to an older version that still contains that vulnerability.
+
+Rollback Protection helps prevent this situation.
+
+### Why Is This Important?
+
+Verified Boot protects the operating system itself, while Application Sandboxing protects individual applications.
+
+Both mechanisms help maintain the security of an Android device.
+
+---
+---
+---
+---
+
+## second topic (APK Structure)
+
+---
+---
+---
+---
+
+
+
 
 
 
@@ -403,8 +791,405 @@ Android's file structure is very similar to other Linux distributions. The direc
 
 
 
+- <details>
+     <summary>APK Structure</summary>
 
 
+  # APK Structure
+  
+  ## 1. Introduction
+  
+  **APK (Android Package Kit)** is the file format used by Android to distribute and install applications.
+  
+  An APK is essentially a ZIP-based archive that contains all the files and resources required to install and run an Android application.
+  
+  These files include:
+  
+  - Compiled application code.
+  - Application resources.
+  - Images and other assets.
+  - Application configuration.
+  - Native libraries.
+  - Application metadata.
+  
+  ### How Is Source Code Converted into DEX?
+  
+  Android applications are commonly developed using Java or Kotlin.
+  
+  During compilation, the source code is converted into bytecode and then transformed into DEX (Dalvik Executable) format.
+  
+  The DEX files contain the compiled code that can be executed by Android.
+  
+  The execution environment depends on the Android version:
+  
+  - **Dalvik VM:** Used by older Android versions.
+  - **Android Runtime (ART):** Used by Android 5.0 and later.
+  
+  The final APK combines the compiled code with the resources and other required files.
+  
+  ---
+  
+  ## 2. Extracting an APK
+  
+  Since APK files are ZIP-based archives, we can extract their contents using standard Linux tools.
+  
+  ### Extract the APK
+  
+  ```bash
+  unzip myapp.apk
+  ```
+  
+  ### List the Extracted Files
+  
+  ```bash
+  ls -l
+  ```
+  
+  Example output:
+  
+  ```ruby
+  AndroidManifest.xml
+  META-INF/
+  assets/
+  classes.dex
+  kotlin/
+  lib/
+  res/
+  resources.arsc
+  ```
+
+  <img width="1500" height="775" alt="image" src="https://github.com/user-attachments/assets/b400ade7-20fd-40d2-89ad-6cff311d9bd8" />
+
+
+
+  Each file and directory has a specific purpose.
+  
+  Understanding these components is important when analyzing Android applications.
+  
+  ---
+  
+  ## 3. APK Directory Structure
+  
+  ### 3.1 META-INF/
+  
+  The `META-INF/` directory contains signature-related information.
+  
+  In APKs using the v1 (JAR) signature scheme, this directory typically contains the following files:
+  
+  ```ruby
+  META-INF/
+  ├── CERT.RSA
+  ├── CERT.SF
+  └── MANIFEST.MF
+  ```
+  
+  | File | Description |
+  |---|---|
+  | `CERT.RSA` | Contains the public key and the signature of `CERT.SF`. |
+  | `CERT.SF` | Contains a list of names/hashes of the corresponding lines in the `MANIFEST.MF` file. |
+  | `MANIFEST.MF` | Contains a list of names/hashes (usually SHA256 in Base64) for all the files of the APK, and is used to invalidate the APK if any of the files are modified. |
+  
+  **Why Is This Important?**
+  
+  Modifying files inside an APK can invalidate its original signature.
+  
+  After modifying and rebuilding an APK, we generally need to sign it again using our own signing key.
+  
+  **Note:** This directory structure is associated with v1 signing. Newer signature schemes, such as v2 and v3, use different signature storage mechanisms.
+  
+  ---
+  
+  ### 3.2 assets/
+  
+  The `assets/` directory contains raw files bundled with the application by the developer.
+  
+  These files can include:
+  
+  - Images.
+  - Videos.
+  - PDF documents.
+  - Databases.
+  - JSON files.
+  - Configuration files.
+  - Other application data.
+  
+  Applications can access these files using the Android `AssetManager` API.
+  
+  Example:
+  
+  ```ruby
+  assets/
+  ├── config.json
+  ├── database.db
+  ├── images/
+  └── documents/
+  ```
+  
+  Some frameworks, such as Xamarin, Cordova, and React Native, may also store framework-related files, code, or DLLs in this directory.
+  
+  **Why Is This Important for Pentesting?**
+  
+  During APK analysis, the assets directory is worth inspecting because it may contain:
+  
+  - API endpoints.
+  - Application configuration.
+  - Hardcoded credentials.
+  - Internal URLs.
+  - Other sensitive information accidentally included by developers.
+  
+  Finding sensitive information does not automatically indicate a vulnerability. It must be analyzed and tested.
+  
+  ---
+  
+  ### 3.3 lib/
+  
+  The `lib/` directory contains native libraries used by the application.
+  
+  These libraries usually have the `.so` extension and contain compiled native code.
+  
+  Developers can write native application components using languages such as:
+  
+  - C
+  - C++
+  
+  This is commonly done using the **Android NDK (Native Development Kit)**.
+  
+  Example directory structure:
+  
+  ```ruby
+  lib/
+  ├── arm64-v8a/
+  ├── armeabi-v7a/
+  ├── x86/
+  └── x86_64/
+  ```
+  
+  Each directory contains native libraries compiled for a specific processor architecture.
+  
+  | Architecture | Description |
+  |---|---|
+  | `arm64-v8a` | 64-bit ARM architecture. |
+  | `armeabi-v7a` | 32-bit ARM architecture. |
+  | `x86` | 32-bit x86 architecture. |
+  | `x86_64` | 64-bit x86 architecture. |
+  
+  **Why Is This Important for Pentesting?**
+  
+  Not all application logic is written in Java or Kotlin.
+  
+  Some functionality may be implemented in native code.
+  
+  Therefore, analyzing only DEX files may not reveal the entire application logic.
+  
+  Useful tools for native library analysis include:
+  
+  - Ghidra
+  - IDA
+  - strings
+  - readelf
+  
+  ---
+  
+  ### 3.4 res/
+  
+  The `res/` directory contains predefined application resources.
+  
+  These resources are processed during compilation and assigned resource identifiers that applications can reference at runtime.
+  
+  Examples include:
+  
+  - Images.
+  - UI layouts.
+  - Colors.
+  - Fonts.
+  - Strings.
+  - XML configurations.
+  - Screen orientation settings.
+  
+  Example directory structure:
+  
+  ```ruby
+  res/
+  ├── color/
+  ├── drawable/
+  ├── layout/
+  ├── mipmap/
+  ├── raw/
+  ├── values/
+  └── xml/
+  ```
+  
+  | Directory | Purpose |
+  |---|---|
+  | `color/` | Color resources and color state lists. |
+  | `drawable/` | Images and drawable resources. |
+  | `layout/` | XML files defining application interfaces. |
+  | `mipmap/` | Application launcher icons. |
+  | `raw/` | Raw resource files. |
+  | `values/` | Strings, colors, dimensions, and styles. |
+  | `xml/` | Additional XML configuration files. |
+  
+  **Why Is This Important for Pentesting?**
+  
+  Inspecting application resources can help us understand:
+  
+  - Application interfaces.
+  - Screen layouts.
+  - Error messages.
+  - Application configuration.
+  - Network security settings.
+  - Other security-related configurations.
+  
+  ---
+  
+  ### 3.5 AndroidManifest.xml
+  
+  The `AndroidManifest.xml` file contains important metadata about the application.
+  
+  It describes the application and defines components and settings that Android needs to manage it.
+  
+  Some important information includes:
+  
+  | Information | Description |
+  |---|---|
+  | Package Name | The unique identifier of the application. |
+  | SDK Version | Minimum and target Android API information. |
+  | Build Version | Application version information. |
+  | Permissions | Permissions requested by the application. |
+  | NetworkSecurityConfig | Network security configuration. |
+  | Activities | Application screens and entry points. |
+  | Services | Background application components. |
+  | Providers | Components used to manage and share application data. |
+  
+  **Why Is This Important for Pentesting?**
+  
+  The Manifest is one of the first files we should inspect during Android security testing.
+  
+  It helps identify the application's attack surface.
+  
+  For example, we can investigate:
+  
+  - Exported Activities.
+  - Exported Services.
+  - Content Providers.
+  - Dangerous permissions.
+  - Network security configurations.
+  - Application entry points.
+  
+  These details can reveal potential security weaknesses that require further testing.
+  
+  ---
+  
+  ### 3.6 classes.dex
+  
+  The `classes.dex` file contains the application's compiled Java or Kotlin code in DEX (Dalvik Executable) format.
+  
+  Android Runtime (ART) executes this bytecode on modern Android devices.
+  
+  Older Android versions used the Dalvik Virtual Machine (DVM).
+  
+  #### Multiple DEX Files
+  
+  Large applications may contain multiple DEX files.
+  
+  This is supported through a mechanism called **Multidex**.
+  
+  Example:
+  
+  ```ruby
+  classes.dex
+  classes2.dex
+  classes3.dex
+  classes4.dex
+  ```
+  
+  Each file contains part of the application's compiled code.
+  
+  **Why Is This Important for Reverse Engineering?**
+  
+  The DEX files are among the most important targets during Android application analysis.
+  
+  By analyzing them, we can investigate:
+  
+  - Application logic.
+  - Authentication mechanisms.
+  - API communication.
+  - Hardcoded secrets.
+  - Security checks.
+  - Hidden functionality.
+  
+  #### Useful Tools
+  
+  | Tool | Purpose |
+  |---|---|
+  | JADX | Decompiles DEX files into readable Java-like code. |
+  | APKTool | Decodes APK resources and disassembles DEX into Smali. |
+  | Baksmali | Disassembles DEX bytecode into Smali code. |
+  
+  **Important:** Decompiled Java-like code is not necessarily identical to the original source code written by the developer.
+  
+  ---
+  
+  ### 3.7 resources.arsc
+  
+  The `resources.arsc` file contains compiled application resource information.
+  
+  It maps resource identifiers used in the application code to their actual resource values.
+  
+  For example:
+  
+  ```ruby
+  R.string.app_name → "My Application"
+  R.color.primary   → #2196F3
+  ```
+  
+  The file also contains information about different resource configurations and their values.
+  
+  **Why Is This Important?**
+  
+  During reverse engineering, we may need to understand how resource identifiers map to actual values.
+  
+  Tools such as APKTool can decode these resources and make them easier to inspect.
+  
+  ---
+  
+  ### 3.8 kotlin/
+  
+  Some APKs contain a directory named `kotlin/`.
+  
+  This directory is associated with Kotlin-specific metadata used by Kotlin tooling and related runtime components.
+  
+  Its presence may provide additional information about Kotlin usage within the application.
+  
+  ---
+  
+  ## 4. assets/ vs res/
+  
+  These two directories may look similar because both contain application resources, but they serve different purposes.
+  
+  | Feature | assets/ | res/ |
+  |---|---|---|
+  | Content | Raw application files. | Predefined Android resources. |
+  | Access | Android AssetManager. | Android resource APIs. |
+  | Resource IDs | Not automatically assigned like `res/` resources. | Assigned resource identifiers. |
+  | Processing | Preserves the raw file structure. | Processed during application compilation. |
+  
+  **Remember:**
+  
+  - `assets/` is mainly used for raw files bundled by the developer.
+  - `res/` is used for structured Android resources that can be referenced through resource IDs.
+  
+  
+  
+  
+
+
+
+  </details>
+
+
+
+---
 
 
 
