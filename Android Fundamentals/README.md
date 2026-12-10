@@ -4074,7 +4074,24 @@ Both mechanisms help maintain the security of an Android device.
 
 
 
+---
 
+| Abbreviation | Full Name                          | Meaning and Function                                                             |
+| ------------ | ---------------------------------- | -------------------------------------------------------------------------------- |
+| SDK          | Software Development Kit           | A collection of tools required to develop Android applications.                  |
+| NDK          | Native Development Kit             | A set of tools used to develop parts of an application using C and C++.          |
+| JNI          | Java Native Interface              | A mechanism that allows Java or Kotlin code to interact with C/C++ code.         |
+| JDK          | Java Development Kit               | A set of tools used for Java development and programming.                        |
+| JRE          | Java Runtime Environment           | An environment used to run Java applications.                                    |
+| JVM          | Java Virtual Machine               | A virtual machine that executes Java bytecode.                                   |
+| AVD          | Android Virtual Device             | A virtual Android device used for testing applications.                          |
+| ADB          | Android Debug Bridge               | A tool used to communicate with an Android device from a computer.               |
+| IDE          | Integrated Development Environment | A software development environment, such as Android Studio.                      |
+| APK          | Android Package Kit                | An installation package format for Android applications.                         |
+| AAB          | Android App Bundle                 | A publishing format used to distribute Android applications through Google Play. |
+| ART          | Android Runtime                    | The runtime environment responsible for executing Android applications.          |
+| DEX          | Dalvik Executable                  | A file format that contains executable code for Android applications.            |
+| AAPT         | Android Asset Packaging Tool       | A tool used to process and package Android application resources.                |
 
 
 
