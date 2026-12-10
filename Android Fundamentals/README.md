@@ -2047,6 +2047,333 @@ Both mechanisms help maintain the security of an Android device.
 
 
 
+- <details>
+    <summary>Native Code</summary>
+
+
+
+  
+  
+  
+  # Native Code in Android
+  
+  ## 1. What Is Native Code?
+  
+  Native Code is code written in programming languages such as **C and C++** and compiled into machine code that can run directly on a device's processor.
+  
+  In Android, developers can use Native Code when they need:
+  - Access to low-level system features.
+  - Integration with existing C/C++ libraries.
+  - Performance optimization for specific tasks.
+  - Operations that require native libraries.
+  
+  However, Native Code is not always faster than Java or Kotlin. Android Runtime (ART) already provides several optimizations for managed code.
+  
+  ## 2. Android NDK
+  
+  The **Android Native Development Kit (NDK)** allows developers to include C and C++ code in Android applications.
+  
+  Native code is usually compiled into shared libraries with the `.so` extension.
+  
+  For example:
+  
+  ```text
+  libnative-lib.so
+  ```
+  
+  These libraries are included inside the APK and are built for specific processor architectures.
+  
+  ## 3. Java Native Interface (JNI)
+  
+  **JNI (Java Native Interface)** is a framework that allows Java or Kotlin code to communicate with native C/C++ code.
+
+  
+
+
+  It allows an Android application to:
+  - Call native functions from Java or Kotlin.
+  - Pass data between Java/Kotlin and C/C++.
+  - Receive results from native functions.
+  
+  ### Example: C++ Code
+  
+  ```cpp
+  #include <jni.h>
+  #include <string>
+  
+  extern "C" JNIEXPORT jstring JNICALL
+  Java_com_example_myapplication_MainActivity_stringFromJNI(
+          JNIEnv* env,
+          jobject /* this */) {
+  
+      std::string hello = "Hello from C++";
+      return env->NewStringUTF(hello.c_str());
+  }
+  ```
+  
+  **Important parts:**
+  
+  | Code | Description |
+  |---|---|
+  | `jni.h` | Provides JNI definitions and functions. |
+  | `extern "C"` | Uses C linkage and prevents C++ name mangling. |
+  | `JNIEXPORT` | Helps export the native function. |
+  | `jstring` | Represents a Java String. |
+  | `JNIEnv* env` | Provides access to JNI functions. |
+  | `jobject` | Represents the current Java object (`this`) for an instance method. |
+  | `NewStringUTF()` | Creates a Java String from the native string. |
+  
+  The function name follows the traditional JNI naming convention:
+  
+  ```text
+  Java_<package_name>_<class_name>_<method_name>
+  ```
+  
+  For example:
+  
+  ```text
+  Java_com_example_myapplication_MainActivity_stringFromJNI
+  ```
+  
+  This name connects the native function to the Java method.
+  
+  ## 4. Calling Native Code from Java
+  
+  The Java class can load the native library and declare a native method.
+  
+  ```java
+  public class MainActivity extends AppCompatActivity {
+  
+      static {
+          System.loadLibrary("myapplication");
+      }
+  
+      public native String stringFromJNI();
+  }
+  ```
+  
+  **Explanation:**
+  
+  - `System.loadLibrary("myapplication")` loads the native library named `libmyapplication.so`.
+  - `native` indicates that the method implementation exists in native code rather than Java.
+  - `stringFromJNI()` calls the corresponding C++ function.
+  
+  The application can use the returned value like any other Java String:
+  
+  ```java
+  message.setText(stringFromJNI());
+  ```
+  
+  The native function returns `"Hello from C++"` to the Java code.
+  
+  ## 5. CMakeLists.txt
+  
+  Android projects commonly use CMake to configure and build native C/C++ libraries.
+  
+  Example:
+  
+  ```cmake
+  add_library(
+      myapplication
+      SHARED
+      native-lib.cpp
+  )
+  ```
+  
+  **Explanation:**
+  
+  - `myapplication`: The library name.
+  - `SHARED`: Creates a shared library.
+  - `native-lib.cpp`: The C++ source file.
+  
+  The resulting library is typically named:
+  
+  ```text
+  libmyapplication.so
+  ```
+  
+  Notice that `System.loadLibrary()` uses the library name without the `lib` prefix or `.so` extension.
+  
+  ## 6. Loading Native Libraries
+  
+  Android provides two common methods for loading native libraries.
+  
+  ### System.loadLibrary()
+  
+  ```java
+  System.loadLibrary("myapplication");
+  ```
+  
+  Loads a library by its logical name from the supported native library locations.
+  
+  ### System.load()
+  
+  ```java
+  System.load("/full/path/libupgrade.so");
+  ```
+  
+  Loads a native library using its absolute file path.
+  
+  Both methods load shared libraries. The difference is how the library is located.
+  
+  ### Dynamic Loading Example
+  
+  An application may copy a native library into its private storage and then load it:
+  
+  ```java
+  String path = getFilesDir() + "/libupgrade.so";
+  System.load(path);
+  ```
+  
+  In a real implementation, the application must ensure that:
+  - The file was copied successfully.
+  - The library comes from a trusted source.
+  - Its integrity is verified.
+  - It matches the device's CPU architecture.
+  - The correct native methods are available.
+  
+  Loading an untrusted library can introduce serious security risks.
+  
+  ## 7. Native Libraries Inside an APK
+  
+  Native libraries are usually stored in the `lib/` directory.
+  
+  Example:
+  
+  ```text
+  lib/
+  ├── arm64-v8a/
+  │   └── libnative-lib.so
+  ├── armeabi-v7a/
+  │   └── libnative-lib.so
+  ├── x86/
+  │   └── libnative-lib.so
+  └── x86_64/
+      └── libnative-lib.so
+  ```
+  
+  Each directory represents a different CPU architecture:
+  
+  | Directory | Architecture |
+  |---|---|
+  | `arm64-v8a` | 64-bit ARM |
+  | `armeabi-v7a` | 32-bit ARM |
+  | `x86` | 32-bit x86 |
+  | `x86_64` | 64-bit x86 |
+  
+  An application may include multiple versions of the same native library to support different devices.
+  
+  ## 8. Native Code Analysis in Android Pentesting
+  
+  Native libraries are important during Android application security assessments because they may contain sensitive functionality that is not directly visible in Java or Kotlin source code.
+  
+  A security tester should inspect native libraries for:
+  
+  - Hardcoded secrets, API keys, and credentials.
+  - Internal URLs and endpoints.
+  - Encryption and authentication logic.
+  - Sensitive strings and configuration values.
+  - Unsafe memory operations.
+  - JNI methods and their interaction with Java code.
+  - Insecure loading of external or modified native libraries.
+  
+  ### Useful Tools
+  
+  | Tool | Purpose |
+  |---|---|
+  | JADX | Analyze Java and Kotlin-related code. |
+  | APKTool | Decode APK resources and inspect its structure. |
+  | Ghidra | Reverse engineer native libraries. |
+  | IDA | Disassemble and analyze native code. |
+  | strings | Extract readable strings from binary files. |
+  | readelf | Inspect ELF file information. |
+  
+  ### Extracting Native Libraries
+  
+  First, extract the APK:
+  
+  ```bash
+  unzip application.apk -d extracted/
+  ```
+  
+  Navigate to the native libraries directory:
+  
+  ```bash
+  cd extracted/lib/
+  ```
+  
+  Find all `.so` files:
+  
+  ```bash
+  find . -name "*.so"
+  ```
+  
+  Identify a library's architecture and file type:
+  
+  ```bash
+  file arm64-v8a/libnative-lib.so
+  ```
+  
+  Extract readable strings:
+  
+  ```bash
+  strings arm64-v8a/libnative-lib.so
+  ```
+  
+  These commands are useful starting points before performing deeper analysis with Ghidra or IDA.
+  
+  ## 9. Security Risks of Dynamic Library Loading
+  
+  Dynamic loading can become dangerous if an application loads a native library controlled or modified by an attacker.
+  
+  For example:
+  
+  1. The application downloads or copies a native library.
+  2. The library is stored in an insecure or attacker-modifiable location.
+  3. The application loads that library using `System.load()`.
+  4. Attacker-controlled native code may execute inside the application's process.
+  
+  This could lead to code execution with the application's privileges.
+  
+  **Important:** Using `System.load()` is not automatically a vulnerability. The security issue depends on whether an attacker can modify or replace the library and cause the application to load it.
+  
+  ### Mitigation
+  
+  - Load libraries only from trusted sources.
+  - Avoid storing executable libraries in attacker-modifiable locations.
+  - Verify library integrity before loading.
+  - Use a secure update and download mechanism.
+  - Validate downloaded files before using them.
+  
+  
+
+
+
+
+
+
+
+
+  </details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
