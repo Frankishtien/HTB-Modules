@@ -1199,6 +1199,873 @@ Both mechanisms help maintain the security of an Android device.
 
 
 
+<details>
+  <summary>Android Apps & Development</summary>
+
+
+
+- <details>
+    <summary>Android Studio</summary>
+
+  
+  
+  # Android Studio
+  
+  ## 1. What is Android Studio?
+  
+  **Android Studio** is the official Integrated Development Environment (IDE) for Android application development. It is based on JetBrains' IntelliJ IDEA.
+  
+  An IDE is a software environment that provides developers with the tools they need to build applications in one place.
+  
+  Android Studio provides several features, including:
+  
+  - Writing and editing code.
+  - Managing project files.
+  - Building Android applications.
+  - Debugging applications.
+  - Running apps on Android devices and emulators.
+  
+  It is available for Windows, Linux, and macOS.
+  
+  ### Installing Android Studio on Linux
+  
+  On Debian-based Linux distributions, Android Studio can be installed using the following commands:
+  
+  **1. Download Android Studio**
+  
+  ```bash
+  wget https://redirector.gvt1.com/edgedl/android/studio/ide-zips/2024.3.1.14/android-studio-2024.3.1.14-linux.tar.gz
+  ```
+  
+  **2. Extract the archive**
+  
+  ```bash
+  tar xvzf android-studio-2024.3.1.14-linux.tar.gz
+  ```
+  
+  **3. Launch Android Studio**
+  
+  ```bash
+  sh android-studio/bin/studio.sh
+  ```
+  
+  After launching Android Studio, the Setup Wizard will appear. Follow the instructions to download the required SDK components and accept the license agreements.
+  
+  > Note: The version above is used as an example. You should use the latest available version when installing Android Studio.
+  
+  ### Creating a New Project
+  
+  To create a new Android project:
+  
+  1. Open Android Studio.
+  2. Click **New Project**.
+  3. Select **Empty Views Activity**.
+ 
+  <img width="2984" height="1360" alt="image" src="https://github.com/user-attachments/assets/6dc2e022-d938-40ae-92de-52b1fd91c41c" />
+
+
+  4. Choose **Groovy DSL (build.gradle)** as the build configuration language.
+  5. Enter the application name and package name.
+  6. Select Java as the programming language.
+  7. Choose the minimum SDK version.
+  8. Click **Finish** and wait for the project indexing process to complete.
+
+  <img width="2976" height="1352" alt="image" src="https://github.com/user-attachments/assets/f873473d-e26d-4a56-b6b2-ffec590a252d" />
+
+
+  ---
+  
+  ## 2. Android Studio Project Structure
+  
+  Understanding the Android Studio project structure is important for Android development and reverse engineering.
+
+
+  <img width="1776" height="1097" alt="image" src="https://github.com/user-attachments/assets/c31d9ea7-e71d-410c-9ed8-70567833a120" />
+
+
+
+  A typical Android Studio project contains two main sections:
+  
+  - `app`
+  - `Gradle Scripts`
+  
+  ### 2.1. App Directory
+  
+  The `app` directory contains the main files and resources of the application.
+  
+  | Directory | Description |
+  |---|---|
+  | `manifest` | Contains the AndroidManifest.xml file, which defines application components, permissions, package information, and other important settings. |
+  | `java` | Contains the application's Java source code. |
+  | `res` | Contains application resources such as images, layouts, strings, colors, and XML files. |
+  
+  #### AndroidManifest.xml
+  
+  The manifest file contains important information about the application, including:
+  
+  - Package name.
+  - Activities, Services, and other application components.
+  - Required permissions.
+  - Network security configuration.
+  - Other application settings.
+  
+  **Pentesting Importance:**
+  
+  The manifest is one of the first files to examine during Android security testing.
+  
+  It can help identify:
+  
+  - Exported components.
+  - Unnecessary permissions.
+  - Insecure application configurations.
+  - Potential attack surfaces.
+  
+  #### Java Directory
+  
+  This directory contains the application's Java source code.
+  
+  It includes the application logic, such as:
+  
+  - User authentication.
+  - Network communication.
+  - Data processing.
+  - Application functionality.
+  
+  **Pentesting Importance:**
+  
+  Analyzing the source code can help identify hardcoded secrets, insecure logic, weak authentication mechanisms, and insecure data handling.
+  
+  #### Resources Directory (`res`)
+  
+  The `res` directory contains non-code resources used by the application.
+  
+  Common subdirectories include:
+  
+  | Directory | Description |
+  |---|---|
+  | `drawable` | Images and graphical resources. |
+  | `layout` | XML files that define application user interfaces. |
+  | `values` | Strings, colors, dimensions, and other values. |
+  | `xml` | Additional XML configuration files. |
+  | `mipmap` | Application launcher icons. |
+  
+  **Pentesting Importance:**
+  
+  Resources may reveal useful information, such as API endpoints, server addresses, application settings, and network security configurations.
+  
+  ### 2.2. Gradle Scripts
+  
+  Gradle is the build system used by Android Studio to compile and package applications.
+  
+  Two important files are:
+  
+  #### build.gradle
+  
+  This file defines the build configuration for the project or application module.
+  
+  It can contain:
+  
+  - Project dependencies.
+  - Build types.
+  - Build configurations.
+  - Code optimization settings.
+  
+  Example:
+  
+  ```gradle
+  dependencies {
+      implementation 'androidx.appcompat:appcompat:1.7.0'
+  }
+  ```
+  
+  This example adds the AndroidX AppCompat library as a project dependency.
+  
+  Gradle can also be configured to generate different APK versions from the same project, with different features or configurations.
+  
+  #### proguard-rules.pro
+  
+  This file contains custom rules for ProGuard.
+  
+  ProGuard can perform several operations:
+  
+  | Operation | Description |
+  |---|---|
+  | Code Shrinking | Removes unused code. |
+  | Optimization | Optimizes application code. |
+  | Obfuscation | Makes code harder to understand by changing class and method names. |
+  
+  For example, a class named `UserAuthentication` might be renamed to `a` after obfuscation.
+  
+  Obfuscation makes reverse engineering more difficult, but it does not prevent it.
+  
+  ---
+  
+  ## 3. Types of Android Applications
+  
+  Mobile applications can be divided into three main types based on the technologies used to develop them.
+  
+  ### 3.1. Native Applications
+  
+  Native applications are developed specifically for a particular operating system.
+  
+  Android native applications are commonly developed using:
+  
+  - Java
+  - Kotlin
+  
+  They can directly use Android APIs and platform features.
+  
+  **Pentesting Focus:**
+  
+  - Android application components.
+  - Permissions.
+  - Local data storage.
+  - Inter-Process Communication (IPC).
+  - Application security configurations.
+  
+  ### 3.2. Web Applications
+  
+  Web applications are designed to run inside web browsers on mobile devices.
+  
+  They are commonly developed using:
+  
+  - HTML
+  - CSS
+  - JavaScript
+  
+  They rely on browser technologies and browser security mechanisms.
+  
+  **Pentesting Focus:**
+  
+  - Cross-Site Scripting (XSS).
+  - Authentication vulnerabilities.
+  - Session management.
+  - Insecure client-side logic.
+  - Web-based security issues.
+  
+  ### 3.3. Hybrid Applications
+  
+  Hybrid applications combine native application features with web technologies.
+  
+  They commonly use a component called **WebView** to display web content inside a native Android application.
+  
+  This allows developers to build applications that combine native functionality with HTML, CSS, and JavaScript.
+  
+  #### What is WebView?
+  
+  WebView is an Android component that allows an application to display web pages inside its interface without opening an external browser.
+  
+  Example:
+  
+  ```java
+  WebView webView = findViewById(R.id.webview);
+  
+  webView.loadUrl("https://example.com");
+  ```
+  
+  This code loads a web page inside the application's WebView.
+  
+  #### WebView Security
+  
+  WebView introduces additional security considerations because it combines web content with native application functionality.
+  
+  Some potential security issues include:
+  
+  - **Cross-Site Scripting (XSS):** May occur when untrusted content is displayed without proper validation or handling.
+  - **Weak SSL/TLS Configuration:** Can expose communication to security risks.
+  - **JavaScript Interface Exposure:** An insecure JavaScript interface may allow web content to interact with native application code.
+  
+  For example:
+  
+  ```java
+  webView.getSettings().setJavaScriptEnabled(true);
+  ```
+  
+  This enables JavaScript execution inside the WebView.
+  
+  **Important:** Enabling JavaScript is not automatically a vulnerability. The actual risk depends on the content being loaded, the WebView configuration, and the interfaces exposed to JavaScript.
+  
+  ---
+  
+  ## 4. Comparison of Application Types
+  
+  | Application Type | Technologies | Main Security Testing Areas |
+  |---|---|---|
+  | Native | Java / Kotlin | Permissions, Android components, local storage, IPC |
+  | Web | HTML / CSS / JavaScript | XSS, authentication, sessions, web vulnerabilities |
+  | Hybrid | Native + Web technologies | WebView security, XSS, JavaScript interfaces, SSL/TLS |
+  
+  ---
+  
+
+
+
+
+
+
+
+
+
+
+
+  </details>
+
+
+
+
+
+
+
+- <details>
+    <summary>Native Apps</summary>
+
+
+
+  
+  
+  # Native Android Applications
+  
+  ## 1. Introduction to Native Apps
+  
+  Native Android applications are developed specifically for the Android operating system.
+  
+  They are commonly built using:
+  
+  - **Java**
+  - **Kotlin**
+  
+  Developers use Android Studio and the Android SDK to create, build, test, and debug these applications.
+  
+  From a mobile penetration testing perspective, understanding how native applications work helps us analyze their structure, follow application logic, and identify security vulnerabilities.
+  
+  ---
+  
+  ## 2. Understanding Android Layouts (XML)
+  
+  Android applications use XML files to define their user interfaces.
+  
+  For example, a screen may contain:
+  
+  - A text label.
+  - A button.
+  - An input field.
+  
+  These elements are defined inside XML layout files, usually located in:
+  
+  ```text
+  app/
+  └── src/
+      └── main/
+          └── res/
+              └── layout/
+                  └── activity_main.xml
+  ```
+  
+  ### Common UI Elements
+  
+  | Element | Description |
+  |---|---|
+  | `TextView` | Displays text on the screen. |
+  | `Button` | Creates a clickable button. |
+  | `EditText` | Allows users to enter text. |
+  | `ConstraintLayout` | Arranges UI elements using constraints. |
+  
+  ### Example: TextView
+  
+  ```xml
+  <TextView
+      android:id="@+id/title"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="My Application"
+      android:textSize="32sp" />
+  ```
+  
+  **Understanding the attributes:**
+  
+  | Attribute | Description |
+  |---|---|
+  | `android:id` | Assigns an identifier to the element. |
+  | `android:layout_width` | Defines the element's width. |
+  | `android:layout_height` | Defines the element's height. |
+  | `android:text` | Sets the displayed text. |
+  | `android:textSize` | Defines the text size. |
+  
+  ### Understanding View IDs
+  
+  Every UI element can have an ID that allows the application code to access it.
+  
+  For example:
+  
+  ```xml
+  android:id="@+id/button"
+  ```
+  
+  The `@+id` syntax creates a new resource ID.
+  
+  To reference an existing ID, Android uses:
+  
+  ```xml
+  @id/button
+  ```
+  
+  These IDs can later be accessed from Java or Kotlin using the generated `R` class.
+  
+  ---
+  
+  ## 3. String Resources
+  
+  Instead of writing text directly inside XML layouts, Android allows developers to store application strings in a separate file.
+  
+  This file is usually located at:
+  
+  ```text
+  res/values/strings.xml
+  ```
+  
+  Example:
+  
+  ```xml
+  <resources>
+      <string name="app_name">My Application</string>
+      <string name="message">Hello World!</string>
+  </resources>
+  ```
+  
+  The string can then be referenced inside a layout:
+  
+  ```xml
+  android:text="@string/message"
+  ```
+  
+  ### Why Use String Resources?
+  
+  - Makes text easier to manage.
+  - Keeps layouts organized.
+  - Supports multiple languages through localization.
+  - Allows developers to update text from a central location.
+  
+  **Pentesting Importance:**
+  
+  During static analysis, application resources may reveal useful information, such as:
+  
+  - API endpoints.
+  - Server addresses.
+  - Application messages.
+  - Configuration values.
+  
+  Therefore, resources should be included in the APK analysis process.
+  
+  ---
+  
+  ## 4. Understanding MainActivity.java
+  
+  XML defines how the user interface looks, but application code defines how it behaves.
+  
+  In a Java-based Android application, the main screen is commonly implemented inside a class such as `MainActivity`.
+  
+  Example project location:
+  
+  ```text
+  app/
+  └── src/
+      └── main/
+          └── java/
+              └── com.example.myapplication/
+                  └── MainActivity.java
+  ```
+  
+  Consider the following example:
+  
+  ```java
+  public class MainActivity extends AppCompatActivity {
+  
+      TextView message;
+      Button button;
+  
+      @Override
+      protected void onCreate(Bundle savedInstanceState) {
+          super.onCreate(savedInstanceState);
+  
+          setContentView(R.layout.activity_main);
+  
+          message = (TextView)findViewById(R.id.message);
+          button = (Button)findViewById(R.id.button);
+  
+          button.setOnClickListener(new View.OnClickListener() {
+              @Override
+              public void onClick(View v) {
+                  message.setText("Hello from Java!");
+              }
+          });
+      }
+  }
+  ```
+  
+  Let's understand the important parts.
+  
+  ### 4.1. MainActivity
+  
+  ```java
+  public class MainActivity extends AppCompatActivity
+  ```
+  
+  This defines a class named `MainActivity`.
+  
+  It extends `AppCompatActivity`, which provides functionality for building Android activity screens.
+  
+  An Activity generally represents a single screen of an Android application.
+  
+  ### 4.2. onCreate()
+  
+  ```java
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+      super.onCreate(savedInstanceState);
+  }
+  ```
+  
+  `onCreate()` is an important Activity lifecycle method.
+  
+  Android calls it when the Activity is being created.
+  
+  It is commonly used to:
+  
+  - Initialize UI elements.
+  - Load the application layout.
+  - Set up event listeners.
+  - Prepare initial application data.
+  
+  ### 4.3. setContentView()
+  
+  ```java
+  setContentView(R.layout.activity_main);
+  ```
+  
+  This method connects the Activity to its XML layout.
+  
+  In this example, Android loads `activity_main.xml` and uses it to display the screen.
+  
+  The `R` class is automatically generated during the build process. It provides references to application resources.
+  
+  For example:
+  
+  ```java
+  R.layout.activity_main
+  ```
+  
+  References the `activity_main.xml` layout resource.
+  
+  ### 4.4. findViewById()
+  
+  ```java
+  message = (TextView)findViewById(R.id.message);
+  
+  button = (Button)findViewById(R.id.button);
+  ```
+  
+  `findViewById()` allows Java code to access UI elements using their IDs.
+  
+  For example:
+  
+  - `R.id.message` references the TextView.
+  - `R.id.button` references the Button.
+  
+  This creates a connection between the XML layout and the Java code.
+  
+  ### 4.5. setOnClickListener()
+  
+  ```java
+  button.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View v) {
+          message.setText("Hello from Java!");
+      }
+  });
+  ```
+  
+  This method defines what happens when the user clicks the button.
+  
+  - `setOnClickListener()` registers a click listener.
+  - `onClick()` runs when the button is clicked.
+  - `message.setText()` changes the text displayed by the TextView.
+  
+  As a result, clicking the button changes the displayed message to:
+  
+  ```text
+  Hello from Java!
+  ```
+  
+  **Important Concept:**
+  
+  - XML defines the user interface.
+  - Java or Kotlin defines the application behavior.
+  
+  Understanding this separation is useful when analyzing Android application logic.
+  
+  ---
+  
+  ## 5. Kotlin Version
+  
+  Android applications can also be developed using Kotlin.
+  
+  The following example performs the same operation as the Java example:
+  
+  ```kotlin
+  class MainActivity : AppCompatActivity() {
+  
+      override fun onCreate(savedInstanceState: Bundle?) {
+          super.onCreate(savedInstanceState)
+  
+          setContentView(R.layout.activity_main)
+  
+          val message = findViewById<TextView>(R.id.message)
+          val button = findViewById<Button>(R.id.button)
+  
+          button.setOnClickListener {
+              message.text = "Hello from Java!"
+          }
+      }
+  }
+  ```
+  
+  ### Java vs Kotlin
+  
+  | Java | Kotlin |
+  |---|---|
+  | `extends` | `:` |
+  | `void onCreate()` | `fun onCreate()` |
+  | `TextView message` | `val message` |
+  | `message.setText("Hello")` | `message.text = "Hello"` |
+  | Anonymous listener class | Lambda expression |
+  
+  Both languages can be used to develop Android applications.
+  
+  During compilation, their code is converted into DEX bytecode, which is executed by the Android Runtime (ART).
+  
+  **Reverse Engineering Note:**
+  
+  Tools such as JADX can analyze DEX files and generate Java-like source code. This is useful when examining applications without having access to their original source code.
+  
+  ---
+  
+  ## 6. Building and Signing an APK
+  
+  After developing an application, we need to build it into an APK file so it can be installed on an Android device.
+  
+  Android Studio provides a wizard for generating signed APKs.
+  
+  ### Steps to Generate a Signed APK
+  
+  1. Open the `Build` menu.
+  2. Select `Generate Signed Bundle / APK`.
+  3. Choose `APK`.
+  4. Click `Next`.
+  
+  ### Understanding APK Signing
+  
+  Android applications use digital signatures to establish the identity of the application publisher.
+  
+  The signing process uses a private key associated with a certificate.
+  
+  Android uses application signatures as part of its application installation and update security mechanisms.
+  
+  ### Creating a Keystore
+  
+  To sign the APK, we can create a new keystore by selecting `Create new...`.
+  
+  A keystore contains signing keys and certificates.
+  
+  Important fields include:
+  
+  | Field | Description |
+  |---|---|
+  | Key Store Path | Location where the keystore is saved. |
+  | Password | Protects the keystore. |
+  | Key Alias | Identifies the signing key. |
+  | Key Password | Protects the selected key. |
+  | First and Last Name | Certificate owner information. |
+  | Validity | Certificate validity period. |
+  
+  **Important:** Keep the keystore and private key secure. Losing the signing key can cause problems when publishing updates under the same application identity.
+  
+  ### Debug vs Release Builds
+  
+  Android Studio provides different build types.
+  
+  | Build Type | Description |
+  |---|---|
+  | `debug` | Used during development and testing. |
+  | `release` | Prepared for distribution. |
+  
+  For this example, select `release` and finish the build process.
+  
+  After the build completes, Android Studio generates the APK.
+  
+  A typical output location is:
+  
+  ```text
+  \Android_studio_Projects\HTB-Module\app\build\outputs\apk\release\app-release.apk
+  ```
+  
+  The exact output directory may vary depending on the project configuration and Android Gradle Plugin version.
+  
+
+  ---
+  
+  ## finall app i created 
+  
+  **`strings.xml`**
+  
+  ```xml
+  <resources>
+      <string name="app_name">HTB-Module</string>
+      <string name="message">Hello Frankishtien!</string>
+      <string name="button">Click Me</string>
+  </resources>
+  ```
+  
+  
+  ---
+  
+  **`activity_main.xml`**
+  
+  
+  
+  ```xml
+  <?xml version="1.0" encoding="utf-8"?>
+  <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+      xmlns:app="http://schemas.android.com/apk/res-auto"
+      xmlns:tools="http://schemas.android.com/tools"
+      android:id="@+id/main"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      tools:context=".MainActivity">
+  
+      <TextView
+          android:id="@+id/message"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="@string/message"
+          app:layout_constraintBottom_toBottomOf="parent"
+          app:layout_constraintEnd_toEndOf="parent"
+          app:layout_constraintStart_toStartOf="parent"
+          app:layout_constraintTop_toTopOf="parent" />
+  
+      <Button
+          android:id="@+id/button"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="@string/button"
+          app:layout_constraintBottom_toBottomOf="parent"
+          app:layout_constraintEnd_toEndOf="parent"
+          app:layout_constraintHorizontal_bias="0.524"
+          app:layout_constraintStart_toStartOf="parent"
+          app:layout_constraintTop_toTopOf="parent"
+          app:layout_constraintVertical_bias="0.642" />
+  
+  </androidx.constraintlayout.widget.ConstraintLayout>
+  ```
+  
+  
+  ---
+  
+  **`MainActivity.java`**
+  
+  ```java
+  package com.example.htb_module;
+  
+  import android.os.Bundle;
+  
+  import androidx.activity.EdgeToEdge;
+  import androidx.appcompat.app.AppCompatActivity;
+  import androidx.core.graphics.Insets;
+  import androidx.core.view.ViewCompat;
+  import androidx.core.view.WindowInsetsCompat;
+  
+  
+  public class MainActivity extends AppCompatActivity {
+  
+      TextView message;
+      Button button;
+  
+      @Override
+      protected void onCreate(Bundle savedInstanceState) {
+          super.onCreate(savedInstanceState);
+  
+          setContentView(R.layout.activity_main);
+  
+          message = (TextView)findViewById(R.id.message);
+          button = (Button)findViewById(R.id.button);
+  
+          button.setOnClickListener(new View.OnClickListener() {
+              @Override
+              public void onClick(View v) {
+                  message.setText("Hello from Java!");
+              }
+          });
+      }
+  }
+  ```
+  
+  
+  ## when i run the app i got an error :
+  
+  
+  <img width="783" height="177" alt="image" src="https://github.com/user-attachments/assets/d3c78895-5a31-4251-99b9-aae5517e7d62" />
+  
+  
+  
+  
+  > ## We need to import the following Android UI components:
+  
+  
+  
+  ```java
+  import android.view.View;
+  import android.widget.TextView;
+  import android.widget.Button;
+  ```
+  
+  ## then run the app and it will work 
+  
+  
+  <img width="427" height="722" alt="image" src="https://github.com/user-attachments/assets/0c767af5-a3fe-4c14-a79b-5ae6f94c372f" />
+  
+  
+
+  </details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+</details>
+
+
+
+
+
+
+
 
 
 
