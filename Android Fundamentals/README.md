@@ -4040,14 +4040,773 @@ Both mechanisms help maintain the security of an Android device.
 
 
 - <details>
-    <summary></summary>
+    <summary>Broadcast Receivers</summary>
+
+  
+  
+  # Broadcast Receivers
+  
+  ---
+  
+  ## 1. What is a Broadcast Receiver?
+  
+  A **Broadcast Receiver** is an Android application component that listens for and responds to broadcast messages called **Broadcast Intents**.
+  
+  These broadcasts can be sent by:
+  
+  - The Android system.
+  - Other applications.
+  - The same application.
+  
+  For example, Android can send broadcasts when the device is connected to or disconnected from a power source.
+  
+  Broadcast Receivers allow applications to respond to events without constantly checking whether something has changed.
+  
+  ## 2. How Broadcast Receivers Work
+  
+  A Broadcast Receiver is both:
+  
+  - **An Android Application Component:** It is one of the four main Android components.
+  - **An IPC Mechanism:** It allows different applications or system components to communicate through broadcast messages.
+  
+  When a matching broadcast is received, Android calls the receiver's `onReceive()` method.
+  
+  ## 3. Creating a Broadcast Receiver
+  
+  To create a Broadcast Receiver, we create a class that extends `BroadcastReceiver` and override the `onReceive()` method.
+  
+  Example:
+  
+  ```java
+  public class MyBroadcastReceiver extends BroadcastReceiver {
+  
+      @Override
+      public void onReceive(Context context, Intent intent) {
+  
+          String action = intent.getAction();
+  
+          switch (action) {
+  
+              case Intent.ACTION_POWER_CONNECTED:
+                  // Device connected to power
+                  break;
+  
+              case Intent.ACTION_POWER_DISCONNECTED:
+                  // Device disconnected from power
+                  break;
+          }
+      }
+  }
+  ```
+  
+  ### Understanding the Code
+  
+  - `BroadcastReceiver`: The Android class that we extend to create a receiver.
+  - `onReceive()`: The method called when the receiver receives a matching broadcast.
+  - `Context`: Provides access to application and system information.
+  - `Intent`: Contains information about the broadcast event.
+  - `getAction()`: Returns the action string that identifies the event.
+  
+  **Important:** The `onReceive()` method normally runs on the main thread. It should perform only short tasks. Long-running operations should be handled using an appropriate background-work mechanism, such as WorkManager.
+  
+  ## 4. Registering a Broadcast Receiver
+  
+  A receiver can be registered in the Android Manifest using the `receiver` element.
+  
+  Example:
+  
+  ```xml
+  <receiver android:name=".MyBroadcastReceiver">
+  
+      <intent-filter>
+          <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+          <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+      </intent-filter>
+  
+  </receiver>
+  ```
+  
+  ### Understanding the Manifest
+  
+  - `<receiver>`: Declares the Broadcast Receiver component.
+  - `android:name`: Specifies the receiver class.
+  - `<intent-filter>`: Defines which broadcast actions the receiver should listen for.
+  - `<action>`: Specifies an event that the receiver can handle.
+  
+  **Note:** Declaring a receiver in the Manifest does not mean every broadcast can be received this way. Android applies restrictions to certain broadcasts.
+  
+  ## 5. Sending Broadcast Intents
+  
+  Applications can send broadcasts using different methods.
+  
+  ### sendBroadcast()
+  
+  ```java
+  Intent intent = new Intent("com.example.MY_EVENT");
+  sendBroadcast(intent);
+  ```
+  
+  Sends a broadcast to matching receivers without guaranteeing a specific delivery order.
+  
+  ### sendOrderedBroadcast()
+  
+  ```java
+  Intent intent = new Intent("com.example.MY_EVENT");
+  sendOrderedBroadcast(intent, null);
+  ```
+  
+  Sends a broadcast to matching receivers in a defined sequence, generally based on receiver priority.
+  
+  Depending on the broadcast and receiver configuration, receivers may be able to modify the result or abort further delivery.
+  
+  ### LocalBroadcastManager
+  
+  `LocalBroadcastManager` was used to send broadcasts only within the same application process.
+  
+  However, it has been deprecated since **AndroidX 1.1.0**.
+  
+  Modern alternatives include:
+  
+  - LiveData
+  - Kotlin Flow
+  - SharedFlow
+  - Direct callbacks
+  
+  ## 6. Android 8.0 Broadcast Restrictions
+  
+  Starting with **Android 8.0 (API level 26)**, Android introduced restrictions on most implicit broadcasts registered through the Manifest.
+  
+  This means applications targeting API level 26 or higher generally cannot register for most implicit broadcasts in their Manifest.
+  
+  There are exceptions for certain broadcasts, so not all system broadcasts are restricted.
+  
+  For more information, see the official Android documentation:
+  
+  [Broadcast Exceptions – Android Developers](https://developer.android.com/guide/components/broadcast-exceptions)
+  
+  ## 7. Broadcast Receivers from a Pentesting Perspective
+  
+  Broadcast Receivers are important when analyzing Android application security because they can expose functionality that other applications may interact with.
+  
+  During a security assessment, check the following:
+  
+  - **Exported Receivers:** Can other applications send broadcasts to the receiver?
+  - **Permissions:** Does the receiver require appropriate permissions before accepting external broadcasts?
+  - **Intent Validation:** Does the application properly validate incoming Intent actions and data?
+  - **Sensitive Operations:** Can an external application trigger sensitive functionality through a receiver?
+  - **Information Disclosure:** Does the receiver expose sensitive information through its responses or logs?
+  
+  ### Important Security Note
+  
+  An exported receiver is not automatically a vulnerability.
+  
+  The actual risk depends on what the receiver does, whether it validates incoming data, and whether unauthorized applications can trigger sensitive operations.
+  
+  
+  
+
+
+
+
   </details>
 
 
 
 - <details>
-    <summary></summary>
+    <summary>Content Providers</summary>
+
+
+
+  
+  
+  # Content Providers
+  
+  ---
+  
+  ## 1. What is a Content Provider?
+  
+  A **Content Provider** is an Android application component that manages and exposes application data through a standard interface.
+  
+  It also acts as an **Interprocess Communication (IPC)** mechanism, allowing applications to share data with other applications in a controlled way.
+  
+  For example, an application may need to access contacts stored on the device. Instead of accessing another application's database directly, it can use the Content Provider responsible for managing that data.
+
+
+
+  <img width="1500" height="683" alt="image" src="https://github.com/user-attachments/assets/afb81baa-c0ff-4e72-bcbd-46d9f4161e2b" />
+
+
+
+  Content Providers act as an intermediate layer between applications and their underlying data storage.
+  
+  The data can be stored in different locations, such as:
+  
+  - SQLite databases.
+  - Internal or external storage.
+  - Remote servers.
+  
+  ## 2. CRUD Operations
+  
+  Content Providers use the standard CRUD operations to interact with data.
+  
+  | Operation | Description | Example |
+  |---|---|---|
+  | Create | Add new data | Add a new contact |
+  | Read | Retrieve existing data | Read contact information |
+  | Update | Modify existing data | Change a phone number |
+  | Delete | Remove existing data | Delete a contact |
+  
+  These operations provide a consistent way for applications to interact with data without needing to know how it is stored internally.
+  
+  ## 3. How to Access a Content Provider
+  
+  Applications typically access Content Providers through the **ContentResolver** class.
+  
+  The ContentResolver acts as an interface between the application and the appropriate Content Provider.
+  
+  The process works as follows:
+  
+  1. An Activity or Fragment requests some data.
+  2. The application uses ContentResolver to send the request.
+  3. ContentResolver forwards the request to the appropriate Content Provider.
+  4. The Content Provider performs the requested operation.
+  5. The provider accesses the underlying data storage and returns the result.
+
+
+
+  <img width="1500" height="826" alt="image" src="https://github.com/user-attachments/assets/7f8de8a9-5c83-44e8-953e-9f3480de36aa" />
+
+
+
+  ### Main Components
+  
+  | Component | Responsibility |
+  |---|---|
+  | Activity / Fragment | Initiates the data request |
+  | ContentResolver | Sends requests to Content Providers |
+  | ContentProvider | Handles data operations |
+  | Data Storage | Stores the actual data |
+  
+  ## 4. Content URI
+  
+  A **Content URI** is an address used to identify data managed by a Content Provider.
+  
+  For example:
+  
+  ```text
+  content://user_dictionary/words
+  ```
+  
+  This URI identifies the words table inside Android's User Dictionary Provider.
+  
+  A Content URI generally contains:
+  
+  - `content://`: The URI scheme used for Content Providers.
+  - Authority: Identifies the Content Provider.
+  - Path: Identifies the requested data or resource.
+  
+  Applications use Content URIs when requesting data through ContentResolver.
+  
+  ## 5. Querying a Content Provider
+  
+  Android provides built-in Content Providers, such as the User Dictionary Provider, which manages the user's custom dictionary.
+  
+  The following example retrieves words and their locales:
+  
+  ```java
+  Cursor cursor = getContentResolver().query(
+      UserDictionary.Words.CONTENT_URI,
+      projection,
+      selectionClause,
+      selectionArgs,
+      sortOrder
+  );
+  ```
+  
+  ### Understanding the Parameters
+  
+  | Parameter | Description |
+  |---|---|
+  | `CONTENT_URI` | Identifies the data to query |
+  | `projection` | Specifies which columns should be returned |
+  | `selectionClause` | Defines the filtering conditions |
+  | `selectionArgs` | Provides values for the selection conditions |
+  | `sortOrder` | Defines how the results should be sorted |
+  
+  ### What is a Cursor?
+  
+  A `Cursor` is an object used to read the rows returned by a database query.
+  
+  It allows the application to move through the results and retrieve values from individual columns.
+  
+  ## 6. Creating a Custom Content Provider
+  
+  To create a custom Content Provider, a class must extend the Android `ContentProvider` class.
+  
+  Example:
+  
+  ```java
+  public class MyContentProvider extends ContentProvider {
+  
+      // Initialize the provider
+      @Override
+      public boolean onCreate() {
+          return true;
+      }
+  
+      // Implement the required CRUD methods
+  }
+  ```
+  
+  A custom Content Provider typically implements the following methods:
+  
+  | Method | Purpose |
+  |---|---|
+  | `query()` | Retrieve data |
+  | `insert()` | Add new data |
+  | `update()` | Modify existing data |
+  | `delete()` | Remove data |
+  | `getType()` | Return the MIME type of the requested data |
+  | `onCreate()` | Initialize the Content Provider |
+  
+  These methods define how other components and applications can interact with the provider's data.
+  
+  ## 7. Declaring a Content Provider in AndroidManifest.xml
+  
+  A Content Provider must be declared in the application's Manifest file.
+  
+  Example:
+  
+  ```xml
+  <manifest ...>
+  
+      <application ...>
+  
+          <provider
+              android:name=".MyContentProvider"
+              android:authorities="com.example.myapp.provider"
+              android:exported="false" />
+  
+      </application>
+  
+  </manifest>
+  ```
+  
+  ### Understanding the Attributes
+  
+  | Attribute | Description |
+  |---|---|
+  | `android:name` | Specifies the Content Provider class |
+  | `android:authorities` | Defines the unique identifier of the provider |
+  | `android:exported` | Controls whether other applications can access the provider directly |
+  
+  The `authorities` value is used as part of the Content URI.
+  
+  For example:
+  
+  ```text
+  content://com.example.myapp.provider/users
+  ```
+  
+  ### Understanding android:exported
+  
+  - `true`: Allows external applications to access the provider, subject to its permissions and access controls.
+  - `false`: Prevents external applications from accessing the provider directly.
+  
+  **Important:** An exported Content Provider is not automatically vulnerable. Its security depends on the permissions, data exposure, and operations it allows.
+  
+  ## 8. Content Providers from a Pentesting Perspective
+  
+  Content Providers are important during Android security assessments because they can expose application data and functionality to other applications.
+  
+  When analyzing an APK, pay attention to the following:
+  
+  - **Exported Providers:** Check whether external applications can access the provider.
+  - **Permissions:** Verify whether appropriate permissions protect sensitive data and operations.
+  - **Data Exposure:** Check whether the provider exposes sensitive information.
+  - **Unauthorized Modification:** Test whether external applications can insert, update, or delete data without proper authorization.
+  - **Input Validation:** Check whether incoming URIs, query parameters, and input values are properly validated.
+  
+  ### Example Security Scenario
+  
+  Imagine an application stores user information in a database and exposes a Content Provider to external applications.
+  
+  If the provider allows external applications to read sensitive user information without proper access controls, this could lead to **Sensitive Information Disclosure**.
+  
+  Similarly, allowing unauthorized applications to modify or delete important records could result in **Unauthorized Data Modification**.
+  
+  ## 9. Accessing Content Providers Using ADB
+  
+  The Android Debug Bridge (ADB) provides a `content` command that can interact with Content Providers from the terminal.
+  
+  ### Query Data
+  
+  ```bash
+  adb shell content query --uri content://authority/path
+  ```
+  
+  ### Insert Data
+  
+  ```bash
+  adb shell content insert --uri content://authority/path
+  ```
+  
+  ### Update Data
+  
+  ```bash
+  adb shell content update --uri content://authority/path
+  ```
+  
+  ### Delete Data
+  
+  ```bash
+  adb shell content delete --uri content://authority/path
+  ```
+  
+  These commands allow testers to examine how a Content Provider handles different operations.
+  
+  The actual results depend on the provider's implementation, available data, and required permissions.
+  
+  
+
+
+
+
+
+
+
+
   </details>
+
+
+
+
+
+- <details>
+    <summary>Intents</summary>
+
+
+
+  
+  
+  
+  # Intents
+  
+  ---
+  
+  ## 1. What is an Intent?
+  
+  An **Intent** is a messaging object used by Android applications or the Android system to request an action from another application component.
+  
+  Intents are commonly used to interact with:
+  
+  - Activities
+  - Services
+  - Broadcast Receivers
+  
+  They can also carry data between components.
+  
+  For example, when an application needs to open another screen, start a background service, or send a broadcast message, it can use an Intent to request that action.
+  
+  **Important:** An Intent is not a component itself. It is a message that describes an action or request, while Android handles delivering it to the appropriate component.
+  
+  ## 2. Main Uses of Intents
+  
+  Intents have three common uses in Android applications.
+  
+  ### A. Starting an Activity
+  
+  Intents are commonly used to launch Activities and pass data between them.
+  
+  
+  
+  <img width="1500" height="770" alt="image" src="https://github.com/user-attachments/assets/9a1f82cd-eb87-4616-ab60-05219c840c01" />
+  
+  
+  
+  
+  Example:
+  
+  ```java
+  Intent intent = new Intent(
+      this,
+      ContactDetailActivity.class
+  );
+  
+  intent.putExtra("contact_id", selectedContactId);
+  
+  startActivity(intent);
+  ```
+  
+  In this example:
+  
+  - `new Intent()` creates a new Intent.
+  - `this` represents the current Activity context.
+  - `ContactDetailActivity.class` specifies the target Activity.
+  - `putExtra()` attaches data to the Intent.
+  - `startActivity()` requests Android to launch the target Activity.
+  
+  The target Activity can retrieve the data using:
+  
+  ```java
+  String contactId = getIntent().getStringExtra("contact_id");
+  ```
+  
+  Here, `getIntent()` retrieves the Intent that started the Activity, while `getStringExtra()` reads the value associated with the specified key.
+  
+  ### B. Starting a Service
+  
+  Intents can also be used to start Services that perform background operations.
+  
+  Example:
+  
+  ```java
+  Intent intent = new Intent(this, DownloadService.class);
+  
+  intent.putExtra("file_url", fileUrl);
+  
+  startService(intent);
+  ```
+  
+  In this example:
+  
+  1. An Intent is created with `DownloadService` as its target.
+  2. The file URL is attached using `putExtra()`.
+  3. `startService()` requests Android to start the Service.
+  
+  The Service can retrieve the URL from the received Intent and use it to perform the download.
+  
+  ### C. Sending a Broadcast
+  
+  Intents can be used to send broadcast messages to notify other components about specific events.
+  
+  Example:
+  
+  ```java
+  Intent intent = new Intent("com.example.ACTION_BATTERY_LOW");
+  
+  sendBroadcast(intent);
+  ```
+  
+  This sends a broadcast with a custom action.
+  
+  Any matching Broadcast Receiver that is registered and allowed to receive the broadcast can handle this event.
+  
+  ## 3. Types of Intents
+  
+  There are two main types of Intents:
+  
+  - Explicit Intents
+  - Implicit Intents
+  
+  ### A. Explicit Intents
+  
+  An **Explicit Intent** specifies the exact target component that Android should launch or interact with.
+  
+  The target component is usually identified by its class name.
+  
+  Example:
+  
+  ```java
+  Intent intent = new Intent(
+      this,
+      TargetActivity.class
+  );
+  
+  startActivity(intent);
+  ```
+  
+  Here, `TargetActivity.class` directly identifies the Activity we want to launch.
+  
+  Explicit Intents are commonly used for:
+  
+  - Navigating between Activities within the same application.
+  - Starting a specific Service.
+  - Interacting with a known component.
+  
+  **In simple terms:** We know exactly which component we want to reach.
+  
+  ### B. Implicit Intents
+  
+  An **Implicit Intent** does not specify the exact target component.
+  
+  Instead, it describes the action that should be performed and may include the data associated with that action.
+  
+  Android then looks for a suitable component that can handle the request.
+  
+  Example:
+  
+  ```java
+  Intent intent = new Intent(Intent.ACTION_VIEW);
+  
+  intent.setData(Uri.parse("https://www.example.com"));
+  
+  startActivity(intent);
+  ```
+  
+  In this example:
+  
+  - `ACTION_VIEW` specifies that we want to view some data.
+  - `setData()` provides the data to be handled.
+  - `Uri.parse()` converts the URL string into a URI.
+  - `startActivity()` asks Android to find a suitable Activity.
+  
+  Android may open the URL using an installed web browser.
+  
+  We do not need to specify the browser's Activity class.
+  
+  ### Explicit vs. Implicit Intents
+  
+  | Explicit Intent | Implicit Intent |
+  |---|---|
+  | Specifies the target component directly | Specifies an action instead of a specific target |
+  | The target is already known | Android searches for a suitable component |
+  | Commonly used within the same application | Commonly used to interact with other applications |
+  | Example: Opening `TargetActivity` | Example: Opening a website in a browser |
+  
+  **Note:** An Implicit Intent does not necessarily target another application. Android may also resolve it to a suitable component within the same application.
+  
+  ## 4. Passing Data Using Intent Extras
+  
+  Intents can carry data between components using key-value pairs called **Extras**.
+  
+  The `putExtra()` method is used to attach data to an Intent.
+  
+  Example:
+  
+  ```java
+  Intent intent = new Intent(this, TargetActivity.class);
+  
+  intent.putExtra("username", "Ahmed");
+  intent.putExtra("user_id", 123);
+  
+  startActivity(intent);
+  ```
+  
+  In this example, we pass two values:
+  
+  | Key | Value |
+  |---|---|
+  | `username` | Ahmed |
+  | `user_id` | 123 |
+  
+  The target Activity can retrieve these values:
+  
+  ```java
+  Intent intent = getIntent();
+  
+  String username = intent.getStringExtra("username");
+  
+  int userId = intent.getIntExtra("user_id", -1);
+  ```
+  
+  Common methods include:
+  
+  - `putExtra()`: Adds data to an Intent.
+  - `getStringExtra()`: Retrieves a String value.
+  - `getIntExtra()`: Retrieves an Integer value.
+  - `getBooleanExtra()`: Retrieves a Boolean value.
+  
+  The default value provided to methods such as `getIntExtra()` is returned when the requested key is not found.
+  
+  ## 5. Intent Filters
+  
+  When an Implicit Intent is sent, Android needs to determine which components can handle it.
+  
+  This is where **Intent Filters** come in.
+  
+  An Intent Filter is declared in the `AndroidManifest.xml` file and describes the types of Intents a component can handle.
+  
+  Example:
+  
+  ```xml
+  <activity android:name=".WebActivity">
+  
+      <intent-filter>
+  
+          <action android:name="android.intent.action.VIEW" />
+  
+          <category android:name="android.intent.category.DEFAULT" />
+  
+          <data android:scheme="https" />
+  
+      </intent-filter>
+  
+  </activity>
+  ```
+  
+  ### Understanding the Elements
+  
+  | Element | Description |
+  |---|---|
+  | `<intent-filter>` | Defines which Intents the component can handle |
+  | `<action>` | Specifies the requested action |
+  | `<category>` | Provides additional information about the Intent |
+  | `<data>` | Defines the type of data the component can handle |
+  
+  In this example, the Activity can be considered as a suitable handler for matching `ACTION_VIEW` Intents containing HTTPS data.
+  
+  **Important:** Having an Intent Filter does not automatically make a component accessible to external applications. External access also depends on the component's `android:exported` configuration and permissions.
+  
+  ## 6. Intents from a Pentesting Perspective
+  
+  Intents are important during Android security assessments because they allow components to communicate and trigger application functionality.
+  
+  A penetration tester can use Intents to understand the application flow and identify possible security weaknesses.
+  
+  Important areas to investigate include:
+  
+  - **Exported Components:** Check whether Activities, Services, and Broadcast Receivers are accessible to external applications.
+  - **Access Control:** Verify whether sensitive operations require proper authorization.
+  - **Intent Extras:** Check whether incoming data is validated before being used.
+  - **Authentication Bypass:** Test whether protected Activities or functionality can be accessed without completing the expected authentication flow.
+  - **Implicit Intent Handling:** Check how the application handles data received through external Intents.
+  
+  ### Example: Testing an Activity Using ADB
+  
+  Suppose an application contains an `AdminActivity`.
+  
+  We can attempt to launch it directly using ADB:
+  
+  ```bash
+  adb shell am start -n com.example.app/.AdminActivity
+  ```
+  
+  This command asks Android to launch the specified Activity.
+  
+  If the Activity is accessible to external applications, it may launch successfully.
+  
+  However, successfully launching an Activity does not automatically mean a vulnerability exists.
+  
+  We must investigate whether this access allows an unauthorized user to reach protected functionality or sensitive data.
+  
+  **Security Note:** An Intent is not a vulnerability by itself. Security issues usually occur when an application trusts incoming Intents without properly validating the data or checking access permissions.
+  
+  
+
+
+
+
+
+
+
+
+  </details>
+
+
+
+
+- <details>
+    <summary>Binders</summary>
+  </details>
+
+  
+
+- <details>
+    <summary>Deep Links</summary>
+  </details>
+
+
 
 
 
