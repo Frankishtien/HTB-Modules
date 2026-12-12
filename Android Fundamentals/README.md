@@ -5590,11 +5590,366 @@ Both mechanisms help maintain the security of an Android device.
     <summary>Android Emulators</summary>
 
 
+  
+  # Android Emulators
+  
+  ---
+  
+  ## 1. What Is an Android Emulator?
+  
+  An **Android Emulator** is a software tool that simulates an Android device on a computer. It allows users to run Android applications without needing a physical device.
+  
+  Emulators are commonly used for:
+  
+  - Android application development.
+  - Application testing and debugging.
+  - Testing applications on different Android versions.
+  - Simulating device features such as GPS, camera, sensors, and phone calls.
+  - Android application security testing.
+  
+  ### Why Are Emulators Important for Pentesting?
+  
+  Android emulators provide a controlled environment for testing mobile applications.
+  
+  They allow penetration testers to:
+  
+  - Install and analyze APK files.
+  - Test application components and permissions.
+  - Examine application behavior.
+  - Test different Android versions.
+  - Use tools such as ADB and Frida.
+  - Access application data when the emulator supports root access.
+  
+  Using an emulator also reduces the need for multiple physical Android devices.
+  
+  ---
+  
+  ## 2. CPU Architectures
+  
+  Most physical Android devices use ARM-based CPU architectures:
+  
+  - ARM
+  - ARM64
+  
+  However, Android emulators commonly use x86 or x86_64 system images for better compatibility and performance on desktop computers.
+  
+  | Physical Android Devices | Android Emulators |
+  |---|---|
+  | ARM | x86 |
+  | ARM64 | x86_64 |
+  
+  ### Why Does Architecture Matter?
+  
+  CPU architecture can affect application compatibility, especially when an application contains native libraries.
+  
+  For example, an APK may contain the following directories:
+  
+  ```text
+  lib/
+  ├── arm64-v8a/
+  ├── armeabi-v7a/
+  ├── x86/
+  └── x86_64/
+  ```
+  
+  Each directory contains native libraries compiled for a specific CPU architecture.
+  
+  If an application does not include a compatible native library, some features may fail to work on the emulator.
+  
+  **Pentesting Note:** Exploits and vulnerabilities involving native code may behave differently between emulators and physical devices. Therefore, important findings should be verified on real hardware when possible.
+  
+  ---
+  
+  ## 3. Android Studio AVD
+  
+  **AVD stands for Android Virtual Device.**
+  
+  It is a feature included in Android Studio that allows us to create and run virtual Android devices.
+  
+  Each AVD contains a configuration that defines the characteristics of the virtual device, such as:
+  
+  - Device model.
+  - Android version.
+  - API Level.
+  - CPU architecture.
+  - Screen size and resolution.
+  - System Image.
+  
+  Android Studio provides a tool called **Device Manager** to create, configure, start, and manage AVDs.
+  
+  ---
+  
+  ## 4. Creating an Android Virtual Device
+  
+  The following steps explain how to create an AVD using Android Studio.
+  
+  ### Step 1: Open Device Manager
+  
+  Open Android Studio and navigate to:
+  
+  ```text
+  Tools → Device Manager
+  ```
+  
+  The Device Manager window will display the available virtual devices.
+  
+  
+  <img width="1510" height="515" alt="image" src="https://github.com/user-attachments/assets/291e9d64-27ad-4580-aada-79034156445a" />
 
-
-
-
-
+  
+  
+  
+  ### Step 2: Create a New Device
+  
+  Click:
+  
+  ```text
+  Create Device
+  ```
+  
+  Choose a hardware profile from the available devices, such as:
+  
+  - Pixel 3a XL
+  - Pixel 4
+  - Pixel 4 XL
+  - Nexus 5X
+  
+  A **Hardware Profile** defines the device's characteristics, including screen size, resolution, and other hardware properties.
+  
+  
+  <img width="1377" height="856" alt="image" src="https://github.com/user-attachments/assets/13f77751-0134-4454-a79d-9d7be788bdb2" />
+  
+  
+  
+  
+  ### Step 3: Select a System Image
+  
+  After selecting a hardware profile, choose a System Image.
+  
+  A **System Image** contains the Android operating system that the virtual device will run.
+  
+  It determines important properties such as:
+  
+  - Android version.
+  - API Level.
+  - CPU architecture.
+  - Available Google services.
+  
+  For example:
+  
+  ```text
+  Android Version: Tiramisu
+  API Level: 33
+  Architecture: x86_64
+  Image Type: Google APIs
+  ```
+  
+  
+  <img width="995" height="671" alt="image" src="https://github.com/user-attachments/assets/92810cc6-763c-42e0-bdae-65b84ed7d22d" />
+  
+  
+  
+  #### Understanding API Levels
+  
+  An API Level identifies the Android platform version and the APIs available to applications.
+  
+  For example:
+  
+  | Android Version | API Level |
+  |---|---:|
+  | Android 13 (Tiramisu) | 33 |
+  | Android 14 (Upside Down Cake) | 34 |
+  | Android 15 (Vanilla Ice Cream) | 35 |
+  
+  Testing applications on different API Levels helps identify compatibility issues and version-specific security behavior.
+  
+  ### Step 4: Google APIs vs. Google Play Images
+  
+  Android Studio provides different types of system images.
+  
+  **Google APIs:**
+  
+  - Includes Google APIs and Google Play Services.
+  - Does not necessarily include the Google Play Store.
+  - Some images support root access through ADB.
+  
+  **Google Play:**
+  
+  - Includes Google Play Services.
+  - Includes the Google Play Store.
+  - Official Play Store images are signed with release keys and generally do not support the usual ADB root workflow.
+  
+  **Why Is Root Access Important?**
+  
+  Root access can help penetration testers inspect protected application data and directories, such as:
+  
+  ```text
+  /data/data/com.example.app/
+  ```
+  
+  This can be useful when analyzing:
+  
+  - Shared preferences.
+  - SQLite databases.
+  - Internal application files.
+  - Cached data.
+  - Application configuration.
+  
+  **Note:** Root support depends on the selected system image. Do not assume that every Google APIs image supports root automatically.
+  
+  ### Step 5: Configure the AVD
+  
+  After selecting the System Image, configure the virtual device.
+  
+  Example:
+  
+  ```text
+  AVD Name: Pixel 4 API 33
+  Device: Pixel 4
+  System: Tiramisu x86_64
+  Orientation: Portrait
+  ```
+  
+  
+  <img width="1375" height="858" alt="image" src="https://github.com/user-attachments/assets/dc5b9466-9c58-4b02-92c7-412120ec2473" />
+  
+  
+  
+  The AVD Name is simply the name used to identify the virtual device.
+  
+  Click **Finish** to create it.
+  
+  ### Step 6: Start the Emulator
+  
+  Return to Device Manager and click the Play button next to the newly created AVD.
+  
+  
+  <img width="831" height="368" alt="image" src="https://github.com/user-attachments/assets/a0247348-879f-4ff7-ba8b-ee7c21dd5f51" />
+  
+  
+  
+  
+  Android will start inside an emulator window, allowing us to interact with it like a physical device.
+  
+  
+  <img width="1727" height="1067" alt="image" src="https://github.com/user-attachments/assets/0a8f1904-6876-4663-a7d6-ac03f29e268d" />
+  
+  
+  
+  ---
+  
+  ## 5. Controlling the Emulator Using ADB
+  
+  After starting the emulator, we can interact with it through the Android Debug Bridge (ADB).
+  
+  ### Open `CMD` > List Connected Devices
+  
+  ```bash
+  adb devices
+  ```
+  
+  Example output:
+  
+  ```text
+  List of devices attached
+  emulator-5554    device
+  ```
+  
+  <img width="685" height="192" alt="image" src="https://github.com/user-attachments/assets/43041df1-8ed5-4f7e-a99c-ddee262eb1c3" />
+  
+  
+  
+  The output confirms that the emulator is connected.
+  
+  ### Open an Android Shell 
+  
+  ```bash
+  adb shell
+  ```
+  
+  <img width="1381" height="277" alt="image" src="https://github.com/user-attachments/assets/2983f4f2-b45d-4ca0-a6ee-4ec56ea24c1a" />
+  
+  
+  This opens a command-line shell inside the Android device.
+  
+  ### Check the Android Version
+  
+  ```bash
+  adb shell getprop ro.build.version.release
+  ```
+  
+  ### Check the API Level
+  
+  ```bash
+  adb shell getprop ro.build.version.sdk
+  ```
+  
+  ### Try to Restart ADB with Root Privileges
+  
+  ```bash
+  adb root
+  ```
+  
+  If the selected system image supports root access, ADB will restart its daemon with root privileges.
+  
+  Otherwise, you may receive an error such as:
+  
+  ```text
+  adbd cannot run as root in production builds
+  ```
+  
+  This means the current Android build does not allow ADB to run as root.
+  
+  ---
+  
+  ## 6. Other Android Emulators
+  
+  Android Studio AVD is not the only available emulator. Several alternatives provide different features.
+  
+  | Emulator | Main Features |
+  |---|---|
+  | Corellium | Android and iOS virtualization, advanced debugging, and snapshots. |
+  | Genymotion | Multiple Android versions, GPS, camera, and sensor simulation. |
+  | BlueStacks | User-friendly interface, gaming support, and multiple instances. |
+  | NoxPlayer | Android emulation, keyboard mapping, and virtual location features. |
+  | MEmu Play | Multiple Android versions and multi-instance support. |
+  | LDPlayer | Gaming-focused emulation and customizable performance settings. |
+  
+  Some of these tools are mainly designed for gaming, while others provide features useful for application development and security testing.
+  
+  For this module, we will focus on **Android Studio AVD**.
+  
+  ---
+  
+  ## 7. Running an Emulator Inside a Virtual Machine
+  
+  Running an Android Emulator inside another Virtual Machine is generally not recommended because it can cause performance problems.
+  
+  This is related to a concept called **Nested Virtualization**.
+  
+  Nested Virtualization means running a virtual machine inside another virtual machine.
+  
+  For example:
+  
+  ```text
+  Physical Computer
+      |
+      └── Virtual Machine
+              |
+              └── Android Emulator
+  ```
+  
+  This setup may cause:
+  
+  - Slow emulator performance.
+  - Hardware acceleration problems.
+  - Higher resource consumption.
+  - Emulator startup issues.
+  
+  Whenever possible, it is better to run Android Studio and its emulator directly on the host machine.
+  
+  
+  
 
 
 
@@ -5607,6 +5962,341 @@ Both mechanisms help maintain the security of an Android device.
 
 - <details>
     <summary>Android Debug Bridge</summary>
+
+
+  
+  
+  
+  # Android Debug Bridge (ADB)
+  
+  ---
+  
+  ## 1. What is ADB?
+  
+  **Android Debug Bridge (ADB)** is a command-line tool that allows a computer to communicate with an Android device or emulator.
+  
+  It is commonly used by Android developers and security testers to interact with Android devices.
+  
+  With ADB, we can:
+  
+  - Install and uninstall applications.
+  - Access the Android shell.
+  - Transfer files between the computer and the device.
+  - View application and system logs.
+  - Debug and test Android applications.
+  - Inspect the device environment.
+  
+  ## 2. How ADB Works
+  
+  ADB consists of three main components:
+  
+  ### ADB Client
+  
+  The client runs on the computer and receives commands from the terminal.
+  
+  For example:
+  
+  ```bash
+  adb devices
+  ```
+  
+  ### ADB Server
+  
+  The server runs in the background on the computer. It manages communication between ADB clients and connected Android devices.
+  
+  By default, the ADB server listens on TCP port `5037`.
+  
+  ### ADB Daemon (adbd)
+  
+  The daemon runs on the Android device or emulator. It receives commands from the ADB server and executes them on the device.
+  
+  ### Communication Flow
+  
+  ```text
+  ADB Client
+      |
+      v
+  ADB Server (Host)
+      |
+      v
+  ADB Daemon (Android Device)
+      |
+      v
+  Command Execution
+  ```
+  
+  ## 3. Installing ADB
+  
+  ADB is included in the Android SDK Platform Tools.
+  
+  You can install it using the following methods:
+  
+  **Linux (Debian-based):**
+  
+  ```bash
+  sudo apt-get install adb
+  ```
+  
+  **macOS:**
+  
+  ```bash
+  brew install android-platform-tools
+  ```
+  
+  **Windows:**
+  
+  You can install Android SDK Platform Tools through Android Studio or download them separately from the official Android developer website.
+  
+  Make sure the `platform-tools` directory is added to your system PATH so you can run `adb` from any terminal.
+  
+  ## 4. Basic ADB Commands
+  
+  ### Start the ADB Server
+  
+  ```bash
+  adb start-server
+  ```
+  
+  Starts the ADB server on the computer.
+  
+  ### Stop the ADB Server
+  
+  ```bash
+  adb kill-server
+  ```
+  
+  Stops the background ADB server.
+  
+  ### List Connected Devices
+  
+  ```bash
+  adb devices
+  ```
+  
+  Displays connected Android devices and emulators.
+  
+  Example output:
+  
+  ```text
+  List of devices attached
+  emulator-5554    device
+  ```
+  
+  The `device` state means the device is connected and available for ADB commands.
+  
+  ### Open the Android Shell
+  
+  ```bash
+  adb shell
+  ```
+  
+  Opens a command-line shell inside the Android device.
+  
+  You can then execute commands directly on the device.
+  
+  For example:
+  
+  ```bash
+  ls -l /sdcard/
+  ```
+  
+  Lists files and directories inside the device's shared storage.
+  
+  <img width="1151" height="413" alt="image" src="https://github.com/user-attachments/assets/5ee4dd78-d7a4-4f0b-a6a3-a55a7f057c85" />
+  
+  
+  
+  ### Check the Current User
+  
+  ```bash
+  adb shell whoami
+  ```
+  
+  Displays the user running the Android shell.
+  
+  Common results:
+  
+  - `shell`: The command is running with the standard ADB shell user.
+  - `root`: The command is running with root privileges.
+  
+  ### Restart ADB Daemon as Root
+  
+  ```bash
+  adb root
+  ```
+  
+  Attempts to restart the ADB daemon with root privileges.
+  
+  This works only on Android builds that support root ADB access. Many production and Google Play emulator images do not allow it.
+  
+  <img width="677" height="141" alt="image" src="https://github.com/user-attachments/assets/d2d6a2c8-30fa-4d41-86d2-784fb3ba1d9c" />
+  
+  
+  
+  You can verify the result using:
+  
+  ```bash
+  adb shell whoami
+  ```
+  
+  <img width="702" height="186" alt="image" src="https://github.com/user-attachments/assets/d5ac4500-ec9c-412b-bdca-9e798099ff0b" />
+  
+  
+  
+  ## 5. Installing Applications
+  
+  ADB allows us to install APK files directly from the computer.
+  
+  ```bash
+  adb install myapp.apk
+  ```
+  
+  Installs `myapp.apk` on the connected device.
+  
+  This is useful when testing an APK without manually transferring it to the device.
+  
+  ## 6. Transferring Files
+  
+  ADB supports transferring files in both directions.
+  
+  ### Push: Computer to Android
+  
+  ```bash
+  adb push ./myapp.apk /sdcard/Download/
+  ```
+  
+  Copies the APK from the computer to the Android device.
+  
+  ### Pull: Android to Computer
+  
+  ```bash
+  adb pull /sdcard/Download/myapp.apk .
+  ```
+  
+  Copies the APK from the Android device to the current directory on the computer.
+  
+  ## 7. Viewing Logs
+  
+  ADB provides access to Android system and application logs through `logcat`.
+  
+  ```bash
+  adb logcat
+  ```
+  
+  Displays real-time logs from the Android device.
+  
+  This can help developers and security testers understand application behavior, identify errors, and investigate unexpected activity.
+  
+  ## 8. Connecting a Physical Android Device
+  
+  To connect a real Android device using USB:
+  
+  1. Open **Settings** on your Android device.
+  2. Enable **Developer Options**.
+  3. Enable **USB Debugging**.
+  4. Connect the device to your computer using a USB cable.
+  5. Approve the USB debugging authorization prompt on the device.
+  6. Run:
+  
+  ```bash
+  adb devices
+  ```
+  
+  If the connection is successful, your device should appear in the output.
+  
+  Only authorize computers you trust, and disable USB debugging when it is no longer needed.
+  
+  ## 9. ADB and Android Security Testing
+  
+  ADB is an important tool in Android application security testing.
+  
+  It helps security testers interact with applications and inspect the Android environment.
+  
+  Common security testing activities include:
+  
+  - Installing and testing APK files.
+  - Accessing the Android shell.
+  - Inspecting application behavior through `logcat`.
+  - Transferring files for analysis.
+  - Checking application data and permissions when access is available.
+  - Testing application behavior on different emulator configurations.
+  
+  For example, a tester can use ADB to install an application and then inspect its behavior while performing dynamic analysis.
+  
+  ## 10. Useful Commands Summary
+  
+  | Command | Description |
+  |---|---|
+  | `adb start-server` | Starts the ADB server. |
+  | `adb kill-server` | Stops the ADB server. |
+  | `adb devices` | Lists connected devices. |
+  | `adb shell` | Opens the Android shell. |
+  | `adb shell whoami` | Shows the current Android shell user. |
+  | `adb root` | Attempts to restart the daemon with root privileges. |
+  | `adb install app.apk` | Installs an APK. |
+  | `adb push local remote` | Transfers a file to Android. |
+  | `adb pull remote local` | Transfers a file from Android. |
+  | `adb logcat` | Displays Android logs. |
+  
+  ---
+  
+  ---
+
+  # Solution of the questions 
+  
+  ## **`install the application`**
+  
+  ```
+  adb install "C:\Users\Dell\Downloads\myapp.apk"
+  ```
+  
+  
+  <img width="975" height="182" alt="image" src="https://github.com/user-attachments/assets/25a4b3a3-96fa-4bc5-9845-5930c6377e32" />
+  
+  ## you will found it on emulator :
+  
+  <img width="510" height="797" alt="image" src="https://github.com/user-attachments/assets/ee51c0cc-d28d-4229-9595-db09f091ced7" />
+  
+  
+  ## find the flag
+  
+  
+  ```
+  cat /sdcard/Download/flag.txt
+  ```
+  
+  <img width="832" height="177" alt="image" src="https://github.com/user-attachments/assets/ab56d0a3-ece9-41f3-b939-797bf65da080" />
+  
+  
+  ## read **`/data/data/com.hackthebox.myapp/files/flag.txt`**
+  
+  ```
+  cat /data/data/com.hackthebox.myapp/files/flag.txt
+  ```
+  
+  <img width="1062" height="262" alt="image" src="https://github.com/user-attachments/assets/12802f51-4306-4cd8-8680-9f0a14f8d64e" />
+  
+  > ## i got `adbd cannot run as root in production builds` because Pixel 8 not rooted so if you want to read flag you must download rooted AVD :
+  
+  
+  <img width="1442" height="863" alt="image" src="https://github.com/user-attachments/assets/468f86db-1204-42e6-979f-d0a4185f65cd" />
+  
+  
+  ## after download it you can be root :
+  
+  ```
+  adb root
+  cat /data/data/com.hackthebox.myapp/files/flag.txt
+  ```
+  
+  > ## or use this repo to make pixel 8 rooted [rootAVD](https://github.com/newbit1/rootAVD) 
+
+
+
+
+
+
+
   </details>
 
 
@@ -5614,12 +6304,446 @@ Both mechanisms help maintain the security of an Android device.
 
 - <details>
     <summary>Application Penetration Testing - Methodology and Tools</summary>
+
+
+
+
+  
+  
+  
+  # Android Application Penetration Testing – Methodology and Tools
+  
+  ---
+  
+  ## 1. Introduction
+  
+  **Android Application Penetration Testing** is the process of evaluating an Android application's security by simulating real-world attack scenarios.
+  
+  The main goal is to identify security vulnerabilities before attackers can exploit them.
+  
+  Android applications may handle sensitive information such as:
+  
+  - User credentials.
+  - Personal information.
+  - Financial data.
+  - Authentication tokens.
+  - Local databases and files.
+  
+  A structured testing methodology helps security testers identify vulnerabilities, understand their impact, and recommend suitable fixes.
+  
+  ## 2. Penetration Testing Methodology
+  
+  A typical Android application penetration test consists of five main stages.
+  
+  ### 2.1 Planning and Environment Setup
+  
+  Before starting the assessment, we need to prepare the testing environment and define the scope.
+  
+  **Main objectives:**
+  
+  - Define the scope and objectives of the penetration test.
+  - Obtain permission from the application owner or organization.
+  - Prepare the required tools, operating systems, and Android emulators.
+  
+  For example, we may need an Android emulator, ADB, JADX, APKTool, Burp Suite, and Frida.
+  
+  ### 2.2 Enumeration and Information Gathering
+  
+  In this stage, we collect information about the application to understand how it works and how it is structured.
+  
+  **Main objectives:**
+  
+  - Understand the application's architecture.
+  - Explore its functionality and features.
+  - Identify the technologies and frameworks it uses.
+  - Enumerate local data stored by the application.
+  
+  For example, we may inspect local databases, configuration files, and other data created by the application.
+  
+  This information helps us identify potential attack surfaces before starting deeper analysis.
+  
+  ### 2.3 Static Analysis
+  
+  **Static Analysis** means examining an application without running it.
+  
+  The goal is to understand its internal structure, source code, configuration, and potential security weaknesses.
+  
+  **Main objectives:**
+  
+  - Review the `AndroidManifest.xml` file.
+  - Examine application components and permissions.
+  - Analyze the application's source code.
+  - Inspect native libraries and third-party dependencies.
+  - Identify potentially insecure configurations and coding practices.
+  
+  Common tools include:
+  
+  - **JADX:** Converts DEX code into Java-like pseudocode, making application logic easier to understand.
+  - **APKTool:** Decodes APK resources and provides Smali code for analysis and modification.
+  - **Ghidra:** Analyzes native binaries, including C/C++ shared libraries (`.so` files).
+  
+  ### 2.4 Dynamic Analysis
+  
+  **Dynamic Analysis** means examining an application while it is running.
+  
+  Unlike Static Analysis, this approach allows us to observe the application's actual behavior during execution.
+  
+  **Main objectives:**
+  
+  - Monitor application behavior at runtime.
+  - Inspect local files and data created while using the application.
+  - Perform dynamic instrumentation to inspect or modify application behavior.
+  - Intercept and analyze network traffic.
+  - Test authentication, data transmission, and server-side functionality.
+  
+  Common activities include:
+  
+  **Runtime Monitoring**
+  
+  Use ADB and Logcat to observe application logs and behavior.
+  
+  **Local Storage Inspection**
+  
+  Check files, databases, and other data generated by the application during runtime.
+  
+  **Dynamic Instrumentation**
+  
+  Use Frida to hook methods, inspect runtime values, and modify application behavior during execution.
+  
+  **Network Traffic Analysis**
+  
+  Use Burp Suite to intercept and analyze HTTP/HTTPS requests and responses.
+  
+  This helps identify potential issues such as authentication bypass, insecure data transmission, and server-side vulnerabilities.
+  
+  ### 2.5 Documenting and Reporting
+  
+  After completing the assessment, all findings should be documented in a clear and organized report.
+  
+  **Main objectives:**
+  
+  - Describe each identified vulnerability.
+  - Document the steps required to reproduce it.
+  - Provide evidence or a Proof of Concept (PoC).
+  - Explain the potential impact and associated risks.
+  - Recommend suitable remediation steps.
+  
+  A good report helps developers understand the problem and fix it effectively.
+  
+  ---
+  
+  ## 3. Common Android Penetration Testing Tools
+  
+  The following tools are commonly used during Android application security assessments.
+  
+  ### 3.1 ADB (Android Debug Bridge)
+  
+  ADB is a command-line tool that allows communication between a computer and an Android device or emulator.
+  
+  It is useful for:
+  
+  - Installing and running applications.
+  - Accessing the Android shell.
+  - Inspecting local storage.
+  - Viewing application logs.
+  - Transferring files between the computer and the device.
+  
+  ### 3.2 JADX
+  
+  JADX is a reverse engineering tool that converts DEX bytecode into Java-like pseudocode.
+  
+  It helps security testers:
+  
+  - Understand application logic.
+  - Examine classes and methods.
+  - Identify hardcoded secrets and API endpoints.
+  - Analyze application configurations and resources.
+  
+  ### 3.3 APKTool
+  
+  APKTool is a tool for reverse engineering Android APK files.
+  
+  It allows testers to:
+  
+  - Decode APK resources.
+  - Inspect the Android Manifest.
+  - Analyze Smali code.
+  - Modify application code and configuration files.
+  - Rebuild an APK after making changes.
+  
+  The Smali code produced by APKTool represents Android bytecode in a human-readable assembly-like format.
+  
+  Modifying an application and rebuilding it is commonly known as **Application Patching**.
+  
+  ### 3.4 Ghidra
+  
+  Ghidra is an open-source reverse engineering framework developed by the National Security Agency (NSA).
+  
+  In Android security testing, it is mainly used to analyze native libraries written in C or C++, especially `.so` files.
+  
+  It provides disassembly and decompilation features that help us understand compiled native code.
+  
+  ### 3.5 Burp Suite
+  
+  Burp Suite is a web security testing platform that can also be used to test Android applications.
+  
+  It helps testers:
+  
+  - Intercept HTTP/HTTPS traffic.
+  - Inspect requests and responses.
+  - Modify network requests.
+  - Analyze API communication.
+  - Test authentication and authorization mechanisms.
+  
+  ### 3.6 Frida
+  
+  Frida is a dynamic instrumentation toolkit used to inspect and manipulate running applications.
+  
+  It allows security testers to inject JavaScript or native code into application processes.
+  
+  Common uses include:
+  
+  - Hooking Java and native methods.
+  - Inspecting runtime values.
+  - Modifying method behavior.
+  - Analyzing application logic during execution.
+  
+  ### 3.7 Autopsy
+  
+  Autopsy is an open-source digital forensics platform.
+  
+  It can be used to analyze disk images and investigate digital evidence, including:
+  
+  - Files and directories.
+  - Databases.
+  - Logs.
+  - Messages and call records, when available in the forensic data.
+  
+  ---
+  
+  ## 4. Automated Android Penetration Testing Tools
+  
+  Automated tools help identify common security issues more quickly.
+  
+  However, automated scanning does not replace manual analysis. Combining both approaches usually provides better results.
+  
+  ### 4.1 MobSF
+  
+  **Mobile Security Framework (MobSF)** is an automated security testing framework for Android, iOS, and Windows applications.
+  
+  It supports:
+  
+  - Static Analysis.
+  - Dynamic Analysis.
+  - Malware Analysis.
+  
+  It helps identify common security issues and provides useful analysis reports.
+  
+  ### 4.2 Drozer
+  
+  Drozer is an Android security assessment framework.
+  
+  It helps testers examine application components and simulate different attack scenarios.
+  
+  It is particularly useful for testing Android application attack surfaces, such as Activities, Services, Broadcast Receivers, and Content Providers.
+  
+  ### 4.3 QARK
+  
+  **Quick Android Review Kit (QARK)** is a static code analysis tool designed to identify potential security vulnerabilities in Android applications.
+  
+  It can also generate Proof-of-Concept APKs and ADB commands for some of the issues it discovers.
+  
+  ### 4.4 Objection
+  
+  Objection is a runtime mobile exploration toolkit built on top of Frida.
+  
+  It provides a convenient way to perform common runtime testing tasks without writing custom Frida scripts for every operation.
+  
+  One example is assisting with SSL Pinning bypass during authorized security testing.
+  
+  ### 4.5 Medusa
+  
+  Medusa is a modular framework based on Frida that automates several Android dynamic analysis techniques.
+  
+  Its features include:
+  
+  - Application enumeration.
+  - Testing common application entry points.
+  - Java and native method hooking.
+  - Application patching.
+  - Man-in-the-Middle (MITM) testing.
+  
+  It provides multiple modules that can be combined during an assessment.
+  
+  ### 4.6 AndroBugs
+  
+  AndroBugs is an Android vulnerability analysis framework that automatically scans applications for potential security issues.
+  
+  ---
+  
+  ## 5. Manual vs. Automated Testing
+  
+  Both manual and automated testing are important in Android application security assessments.
+  
+  | Manual Testing | Automated Testing |
+  |---|---|
+  | Requires the tester to investigate the application. | Uses tools to scan for common security issues. |
+  | Helps understand application behavior and business logic. | Helps identify potential issues quickly. |
+  | Provides deeper analysis when performed correctly. | May produce false positives or miss complex vulnerabilities. |
+  | Examples: JADX, Burp Suite, Frida. | Examples: MobSF, QARK, AndroBugs. |
+  
+  **Important:** Automated tools are useful for discovering potential vulnerabilities, but every finding should be manually reviewed and validated.
+  
+  ---
+
+
+
+
+
+
   </details>
 
 
 
   
 
+
+
+
+
+  
+</details>
+
+
+
+
+
+
+---
+
+
+
+<details>
+  <summary>Skills Assessment</summary>
+
+## install the app
+
+```
+adb install "C:\Users\Dell\Downloads\myapp.apk"
+
+```
+
+<img width="1040" height="203" alt="image" src="https://github.com/user-attachments/assets/16eaf039-60cd-47f0-be45-be4a21b140aa" />
+
+## list third partiy packages :
+
+```
+adb shell pm list packages -3
+```
+
+<img width="938" height="187" alt="image" src="https://github.com/user-attachments/assets/c9f5999f-c7e4-473d-8b4c-85d9522b3eb3" />
+
+
+## Identifying the Application's Data Directory
+
+```
+adb shell dumpsys package com.hackthebox.myapp | findstr dataDir
+```
+
+<img width="993" height="135" alt="image" src="https://github.com/user-attachments/assets/ae3b3984-0846-48af-b5f3-31d3fe9bacc5" />
+
+> hint say : Format: /data/data/********
+
+> ### **`Answer: `** /data/data/com.hackthebox.myapp
+
+---
+
+## second question : (rooted needed)
+
+```
+adb root
+ls -l /data/user_de/0/com.android.settings
+```
+
+---
+
+## **`Question 3`**
+
+
+**`MainActivity.java`**
+
+```java
+package com.example.htb_module;
+
+import android.os.Bundle;
+import android.os.Build;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        TextView textView = new TextView(this);
+
+        textView.setText(Build.MODEL);
+
+        setContentView(textView);
+    }
+}
+```
+
+<img width="971" height="402" alt="image" src="https://github.com/user-attachments/assets/452bd95a-46ca-48f6-abf6-5322c55f89cf" />
+
+
+**`the answer`**
+
+```
+sdk_gphone64_x86_64
+```
+
+---
+
+# **`Question 4`**
+
+
+## **`if we try to install the app we can't because it's not signed `**
+
+
+**`genrate key`**
+
+```
+keytool -genkey -v -keystore research.keystore -alias research_key -keyalg RSA -keysize 2048 -validity 10000
+```
+
+
+**`sign the apk`**
+
+```
+apksigner sign --ks ../key.keystore --out myapp-signed.apk myapp.apk
+```
+
+**`verify`**
+
+```
+apksigner verify --verbose myapp-signed.apk
+```
+
+
+<img width="1133" height="237" alt="image" src="https://github.com/user-attachments/assets/3fa3d16e-2ed2-4a55-920c-9da1b18acd33" />
+
+
+## install the apk 
+
+
+```
+adb install myapp-signed.apk
+```
+
+<img width="722" height="768" alt="image" src="https://github.com/user-attachments/assets/71b2d1f8-7198-488a-9b05-2ce4085316e8" />
 
 
 
@@ -5647,18 +6771,9 @@ Both mechanisms help maintain the security of an Android device.
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+---
+---
+---
 ---
 
 | Abbreviation | Full Name                          | Meaning and Function                                                             |
