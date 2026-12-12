@@ -9,355 +9,368 @@
   <summary>Introduction</summary>
 
 
+- <details>
+    <summary>About Android</summary>
+
+
+
+  
+  ### 1. About Android
+  
+  Android is a mobile operating system developed mainly for smartphones and tablets. It is based on the Linux kernel and commercially supported by Google. It is also used in smart TVs and wearable devices.
+  
+  - Most Android devices include Google apps such as Google Play and Chrome.
+      
+  - Companies like Samsung and HTC can customize Android.
+      
+  - Applications can be downloaded from different app stores, such as Google Play Store, Amazon Appstore, and Samsung Galaxy Store.
+      
+  
+  ### 2. History of Android
+  
+  - 2003: Android Inc. was founded by Andy Rubin and his team.
+      
+  - 2005: Google acquired Android Inc.
+      
+  - 2007: An early Android prototype was developed.
+      
+  - 2008: The first commercial Android phone, HTC Dream (T-Mobile G1), was released.
+      
+  - 2010: Google launched the Nexus series.
+      
+  - 2014: Google introduced Android One.
+      
+  - 2016: Google launched Pixel smartphones, replacing Nexus.
+      
+  - 2019: Android 10 was released, ending the dessert-naming tradition.
+      
+  
+  ### 3. Android Versions
+  
+  Early Android versions were named after desserts in alphabetical order.
+  
+  |Version|Name|Release Year|
+  |---|---|---|
+  |1.5|Cupcake|2009|
+  |1.6|Donut|2009|
+  |2.0|Eclair|2009|
+  |2.2|Froyo|2010|
+  |2.3|Gingerbread|2010|
+  |3.0|Honeycomb|2011|
+  |4.0|Ice Cream Sandwich|2011|
+  |4.1|Jelly Bean|2012|
+  |4.4|KitKat|2013|
+  |5.0|Lollipop|2014|
+  |6.0|Marshmallow|2015|
+  |7.0|Nougat|2016|
+  |8.0|Oreo|2017|
+  |9|Pie|2018|
+  |10–16|Android 10–16|2019–2025|
+  
+  Important: Android 10 was the first major version to stop using dessert names.
+  
+  ### 4. Hardware
+  
+  Android supports different hardware architectures, but most devices use ARM (AArch64).
+  
+  Android devices may contain:
+  
+  - Touchscreens.
+      
+  - Cameras.
+      
+  - GPS.
+      
+  - Accelerometers and gyroscopes.
+      
+  - Proximity and pressure sensors.
+      
+  - Magnetometers and thermometers.
+      
+  - Gaming controls.
+      
+  
+  Android also supports x86 and x86-64 architectures through emulators and other implementations.
+  
+  ### 5. Checking Android Version
+  
+  You can find your device's Android version by going to:
+  
+  Settings → About Device → Android Version
+  
+  ## Quick Revision – Important Points
+  
+  1. Android is based on the Linux Kernel.
+      
+  2. Google acquired Android Inc. in 2005.
+      
+  3. The first commercial Android phone was HTC Dream (2008).
+      
+  4. Android applications are available through different app stores.
+      
+  5. Most Android devices use ARM architecture.
+      
+  6. Android dessert names ended with Android 10 (2019).
+      
+  7. Android supports smartphones, tablets, TVs, and wearables.
+      
+  
+
+
+
+
+  </details>
+
+
+
+
+
+
+
+- <details>
+    <summary>Android Operating System</summary>
+
+
+
+  
+  
+  ## 1. Android Operating System
+  
+  - Android is based on the Linux operating system.
+      
+  - It allows users to execute Linux commands through a Shell.
+      
+  - The Shell is a text-based interface used to communicate with the system.
+      
+  - Example commands:
+      
+      - `cd /sdcard/` → Navigate to the SD card directory.
+          
+      - `ls -l` → List files and directories with details.
+  
+  
+          ```shell
+  
+          emu64x:/ # cd /sdcard/
+          emu64x:/sdcard # ls -l
+  
+          total 104
+          drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 Alarms
+          drwxrws--x 5 media_rw media_rw 4096 2022-12-28 11:47 Android
+          drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 Audiobooks
+          drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 DCIM
+          drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 Documents
+          drwxrws--- 2 u0_a143  media_rw 4096 2023-04-19 01:18 Download
+          drwxrws--- 3 u0_a143  media_rw 4096 2022-12-28 11:48 Movies
+          drwxrws--- 3 u0_a143  media_rw 4096 2022-12-28 11:48 Music
+  
+          ```
+      
+  
+  ## 2. Android Software Stack (Architecture)
+  
+  Android consists of 6 main components (layers):
+  
+  
+  <img width="1946" height="1239" alt="image" src="https://github.com/user-attachments/assets/719c2b7f-b128-4bba-ad2e-ace13f4314a6" />
+  
+  
+  
+  ### 1. Linux Kernel
+  
+  - The foundation of Android.
+      
+  - Manages hardware such as cameras, Wi-Fi, Bluetooth, USB, and audio.
+      
+  - Provides security features:
+      
+  | **Kernel-Level Security Features**                                                   |
+  | ------------------------------------------------------------------------------------ |
+  | Prevent users from reading each other's files.                                       |
+  | Prevent users from exhausting each other's memory.                                   |
+  | Prevent users from exhausting CPU resources.                                         |
+  | Prevent users from exhausting devices resources, like telephony, GPS, and Bluetooth. |
+  
+  
+          
+      
+  
+  ### 2. Hardware Abstraction Layer (HAL)
+  
+  - Acts as a bridge between Android software and hardware.
+      
+  - Provides a standard interface to communicate with hardware.
+      
+  - Supports cameras, sensors, Bluetooth, and input devices.
+      
+  - Allows different manufacturers to use different hardware while maintaining Android compatibility.
+      
+  
+  ### 3. Android Runtime (ART)
+  
+  - Responsible for running Android applications.
+      
+  - Introduced in Android 5.0 (Lollipop), replacing Dalvik.
+      
+  - Uses Ahead-of-Time (AOT) compilation to improve application performance.
+      
+  
+  ART Features:
+  
+  - Better memory management.
+      
+  - Improved garbage collection.
+      
+  - Better debugging.
+      
+  - Optimized DEX files.
+      
+  
+  ### 4. Native C/C++ Libraries
+  
+  - Libraries written in C and C++.
+      
+  - Used for high-performance operations and low-level hardware interaction.
+      
+  - Applications can access them through JNI (Java Native Interface).
+      
+  - Developers can also use the Android NDK to access native libraries directly from their native code.
+      
+  
+  ### 5. Java API Framework
+  
+  Provides tools and APIs for developing Android applications.
+  
+  Important components:
+  
+  - View System.
+      
+  - Resource Manager.
+      
+  - Notification Manager.
+      
+  - Activity Manager.
+      
+  - Content Providers.
+      
+  - Location Manager.
+      
+  - Package Manager.
+      
+  
+  ### 6. System Apps
+  
+  The top layer of Android architecture.
+  
+  Includes pre-installed applications such as:
+  
+  - Contacts.
+      
+  - Messaging.
+      
+  - Camera.
+      
+  - Browser.
+      
+  - Calendar.
+      
+  - Maps.
+      
+  - Settings.
+  
+  > Pre-installed apps can only be modified on rooted devices. However, developers can use them in their applications using the provided APIs. For example, a developer could create an app that uses the camera to scan a QR code.
+      
+  
+  ## 3. Dalvik Virtual Machine (DVM)
+  
+  - Developed by Google and introduced in Android 2008.
+      
+  - Used to execute Android applications.
+      
+  - Uses a register-based architecture.
+      
+  - Applications are packaged in `.dex` files.
+      
+  - Uses Just-in-Time (JIT) compilation.
+      
+  - Was replaced by ART in Android 5.0.
+      
+  
+  Difference between Dalvik and ART:
+  
+  |Dalvik (DVM)|ART|
+  |---|---|
+  |Uses JIT compilation|Initially used AOT|
+  |Older runtime|Newer runtime|
+  |Replaced in Android 5.0|Introduced in Android 5.0|
+  |Less optimized execution|Improved performance|
+  
+  Note: Modern ART also uses both JIT and AOT techniques.
+  
+  ## 4. Rooting
+  
+  Rooting means gaining administrator (root) privileges on an Android device.
+  
+  Android has two main partitions:
+  
+  - `/system/` → Contains operating system files.
+      
+  - `/data/` → Contains user data and installed applications.
+      
+  
+  Advantages of Rooting:
+  
+  - More control over the device.
+      
+  - Greater customization.
+      
+  - Easier debugging.
+      
+  - Helps with security assessments.
+      
+  
+  Disadvantages of Rooting:
+  
+  - Reduces some built-in security protections.
+      
+  - Makes the device more vulnerable to malware.
+      
+  - Can increase security risks.
+      
+  
+  Rooting can sometimes be achieved by unlocking the bootloader through the OEM Unlocking option.
+  
+  ## 5. Important Android Directories
+  
+  
+  Android's file structure is very similar to other Linux distributions. The directories listed below are some of the most important to consider while conducting Android app assessments.
+  
+  | **Directory**                     | **Description**                                                                                                                                |
+  | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `/data/data`                      | Contains all the applications that are installed by the user                                                                                   |
+  | `/data/user/0`                    | Contains data that only the app can access                                                                                                     |
+  | `/data/app`                       | Contains the APKs of the applications that are installed by the user                                                                           |
+  | `/system/app`                     | Contains the pre-installed applications of the device                                                                                          |
+  | `/system/bin`                     | Contains binary files                                                                                                                          |
+  | `/data/local/tmp`                 | A world-writable directory                                                                                                                     |
+  | `/data/system`                    | Contains system configuration files                                                                                                            |
+  | `/etc/apns-conf.xml`              | Contains the default Access Point Name (APN) configurations. APN is used in order for the device to connect with our current carrier’s network |
+  | `/data/misc/wifi`                 | Contains WiFi configuration files                                                                                                              |
+  | `/data/misc/user/0/cacerts-added` | User certificate store. It contains certificates added by the user                                                                             |
+  | `/etc/security/cacerts/`          | System certificate store. Permission to non-root users is not permitted                                                                        |
+  | `/sdcard`                         | Contains a symbolic link to the directories DCIM, Downloads, Music, Pictures, etc.                                                             |
+  
+
+
+
+
+
+
+
+  </details>
 
 
-### 1. About Android
-
-Android is a mobile operating system developed mainly for smartphones and tablets. It is based on the Linux kernel and commercially supported by Google. It is also used in smart TVs and wearable devices.
-
-- Most Android devices include Google apps such as Google Play and Chrome.
-    
-- Companies like Samsung and HTC can customize Android.
-    
-- Applications can be downloaded from different app stores, such as Google Play Store, Amazon Appstore, and Samsung Galaxy Store.
-    
-
-### 2. History of Android
-
-- 2003: Android Inc. was founded by Andy Rubin and his team.
-    
-- 2005: Google acquired Android Inc.
-    
-- 2007: An early Android prototype was developed.
-    
-- 2008: The first commercial Android phone, HTC Dream (T-Mobile G1), was released.
-    
-- 2010: Google launched the Nexus series.
-    
-- 2014: Google introduced Android One.
-    
-- 2016: Google launched Pixel smartphones, replacing Nexus.
-    
-- 2019: Android 10 was released, ending the dessert-naming tradition.
-    
 
-### 3. Android Versions
-
-Early Android versions were named after desserts in alphabetical order.
-
-|Version|Name|Release Year|
-|---|---|---|
-|1.5|Cupcake|2009|
-|1.6|Donut|2009|
-|2.0|Eclair|2009|
-|2.2|Froyo|2010|
-|2.3|Gingerbread|2010|
-|3.0|Honeycomb|2011|
-|4.0|Ice Cream Sandwich|2011|
-|4.1|Jelly Bean|2012|
-|4.4|KitKat|2013|
-|5.0|Lollipop|2014|
-|6.0|Marshmallow|2015|
-|7.0|Nougat|2016|
-|8.0|Oreo|2017|
-|9|Pie|2018|
-|10–16|Android 10–16|2019–2025|
-
-Important: Android 10 was the first major version to stop using dessert names.
-
-### 4. Hardware
-
-Android supports different hardware architectures, but most devices use ARM (AArch64).
-
-Android devices may contain:
-
-- Touchscreens.
-    
-- Cameras.
-    
-- GPS.
-    
-- Accelerometers and gyroscopes.
-    
-- Proximity and pressure sensors.
-    
-- Magnetometers and thermometers.
-    
-- Gaming controls.
-    
-
-Android also supports x86 and x86-64 architectures through emulators and other implementations.
-
-### 5. Checking Android Version
-
-You can find your device's Android version by going to:
-
-Settings → About Device → Android Version
-
-## Quick Revision – Important Points
-
-1. Android is based on the Linux Kernel.
-    
-2. Google acquired Android Inc. in 2005.
-    
-3. The first commercial Android phone was HTC Dream (2008).
-    
-4. Android applications are available through different app stores.
-    
-5. Most Android devices use ARM architecture.
-    
-6. Android dessert names ended with Android 10 (2019).
-    
-7. Android supports smartphones, tablets, TVs, and wearables.
-    
-
-
----
----
----
----
-
-## Second topic(Android Operating System)
-
-----
-----
-----
-----
-
-
-
-
-
-
-
-
-
-
-## 1. Android Operating System
-
-- Android is based on the Linux operating system.
-    
-- It allows users to execute Linux commands through a Shell.
-    
-- The Shell is a text-based interface used to communicate with the system.
-    
-- Example commands:
-    
-    - `cd /sdcard/` → Navigate to the SD card directory.
-        
-    - `ls -l` → List files and directories with details.
-
-
-        ```shell
-
-        emu64x:/ # cd /sdcard/
-        emu64x:/sdcard # ls -l
-
-        total 104
-        drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 Alarms
-        drwxrws--x 5 media_rw media_rw 4096 2022-12-28 11:47 Android
-        drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 Audiobooks
-        drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 DCIM
-        drwxrws--- 2 u0_a143  media_rw 4096 2022-12-28 11:48 Documents
-        drwxrws--- 2 u0_a143  media_rw 4096 2023-04-19 01:18 Download
-        drwxrws--- 3 u0_a143  media_rw 4096 2022-12-28 11:48 Movies
-        drwxrws--- 3 u0_a143  media_rw 4096 2022-12-28 11:48 Music
-
-        ```
-    
-
-## 2. Android Software Stack (Architecture)
-
-Android consists of 6 main components (layers):
-
-
-<img width="1946" height="1239" alt="image" src="https://github.com/user-attachments/assets/719c2b7f-b128-4bba-ad2e-ace13f4314a6" />
-
-
-
-### 1. Linux Kernel
-
-- The foundation of Android.
-    
-- Manages hardware such as cameras, Wi-Fi, Bluetooth, USB, and audio.
-    
-- Provides security features:
-    
-| **Kernel-Level Security Features**                                                   |
-| ------------------------------------------------------------------------------------ |
-| Prevent users from reading each other's files.                                       |
-| Prevent users from exhausting each other's memory.                                   |
-| Prevent users from exhausting CPU resources.                                         |
-| Prevent users from exhausting devices resources, like telephony, GPS, and Bluetooth. |
-
-
-        
-    
-
-### 2. Hardware Abstraction Layer (HAL)
-
-- Acts as a bridge between Android software and hardware.
-    
-- Provides a standard interface to communicate with hardware.
-    
-- Supports cameras, sensors, Bluetooth, and input devices.
-    
-- Allows different manufacturers to use different hardware while maintaining Android compatibility.
-    
-
-### 3. Android Runtime (ART)
-
-- Responsible for running Android applications.
-    
-- Introduced in Android 5.0 (Lollipop), replacing Dalvik.
-    
-- Uses Ahead-of-Time (AOT) compilation to improve application performance.
-    
-
-ART Features:
-
-- Better memory management.
-    
-- Improved garbage collection.
-    
-- Better debugging.
-    
-- Optimized DEX files.
-    
-
-### 4. Native C/C++ Libraries
-
-- Libraries written in C and C++.
-    
-- Used for high-performance operations and low-level hardware interaction.
-    
-- Applications can access them through JNI (Java Native Interface).
-    
-- Developers can also use the Android NDK to access native libraries directly from their native code.
-    
-
-### 5. Java API Framework
-
-Provides tools and APIs for developing Android applications.
-
-Important components:
-
-- View System.
-    
-- Resource Manager.
-    
-- Notification Manager.
-    
-- Activity Manager.
-    
-- Content Providers.
-    
-- Location Manager.
-    
-- Package Manager.
-    
-
-### 6. System Apps
-
-The top layer of Android architecture.
-
-Includes pre-installed applications such as:
-
-- Contacts.
-    
-- Messaging.
-    
-- Camera.
-    
-- Browser.
-    
-- Calendar.
-    
-- Maps.
-    
-- Settings.
-
-> Pre-installed apps can only be modified on rooted devices. However, developers can use them in their applications using the provided APIs. For example, a developer could create an app that uses the camera to scan a QR code.
-    
-
-## 3. Dalvik Virtual Machine (DVM)
-
-- Developed by Google and introduced in Android 2008.
-    
-- Used to execute Android applications.
-    
-- Uses a register-based architecture.
-    
-- Applications are packaged in `.dex` files.
-    
-- Uses Just-in-Time (JIT) compilation.
-    
-- Was replaced by ART in Android 5.0.
-    
-
-Difference between Dalvik and ART:
-
-|Dalvik (DVM)|ART|
-|---|---|
-|Uses JIT compilation|Initially used AOT|
-|Older runtime|Newer runtime|
-|Replaced in Android 5.0|Introduced in Android 5.0|
-|Less optimized execution|Improved performance|
-
-Note: Modern ART also uses both JIT and AOT techniques.
-
-## 4. Rooting
-
-Rooting means gaining administrator (root) privileges on an Android device.
-
-Android has two main partitions:
-
-- `/system/` → Contains operating system files.
-    
-- `/data/` → Contains user data and installed applications.
-    
-
-Advantages of Rooting:
-
-- More control over the device.
-    
-- Greater customization.
-    
-- Easier debugging.
-    
-- Helps with security assessments.
-    
-
-Disadvantages of Rooting:
-
-- Reduces some built-in security protections.
-    
-- Makes the device more vulnerable to malware.
-    
-- Can increase security risks.
-    
-
-Rooting can sometimes be achieved by unlocking the bootloader through the OEM Unlocking option.
-
-## 5. Important Android Directories
-
-
-Android's file structure is very similar to other Linux distributions. The directories listed below are some of the most important to consider while conducting Android app assessments.
-
-| **Directory**                     | **Description**                                                                                                                                |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/data/data`                      | Contains all the applications that are installed by the user                                                                                   |
-| `/data/user/0`                    | Contains data that only the app can access                                                                                                     |
-| `/data/app`                       | Contains the APKs of the applications that are installed by the user                                                                           |
-| `/system/app`                     | Contains the pre-installed applications of the device                                                                                          |
-| `/system/bin`                     | Contains binary files                                                                                                                          |
-| `/data/local/tmp`                 | A world-writable directory                                                                                                                     |
-| `/data/system`                    | Contains system configuration files                                                                                                            |
-| `/etc/apns-conf.xml`              | Contains the default Access Point Name (APN) configurations. APN is used in order for the device to connect with our current carrier’s network |
-| `/data/misc/wifi`                 | Contains WiFi configuration files                                                                                                              |
-| `/data/misc/user/0/cacerts-added` | User certificate store. It contains certificates added by the user                                                                             |
-| `/etc/security/cacerts/`          | System certificate store. Permission to non-root users is not permitted                                                                        |
-| `/sdcard`                         | Contains a symbolic link to the directories DCIM, Downloads, Music, Pictures, etc.                                                             |
 
 
 
@@ -5166,6 +5179,382 @@ Both mechanisms help maintain the security of an Android device.
 
 - <details>
     <summary>Deep Links</summary>
+
+
+
+
+  
+  
+  # Deep Links
+  
+  ---
+  
+  ## 1. What Are Deep Links?
+  
+  A **Deep Link** is a URL that allows users to navigate directly to specific content or screens inside a mobile application.
+  
+  For example, imagine a shopping application that contains a product called `CPU`.
+  
+  Instead of opening the application and searching for the product manually, a user can tap the following link:
+  
+  ```text
+  app://myapp/products/cpu
+  ```
+  
+  Android can open the application and navigate directly to the corresponding product page.
+  
+  Deep Links are commonly used in websites, emails, and advertisements to connect external links with specific application features.
+  
+  There are two main types of Deep Links:
+  
+  - Standard Deep Links
+  - Android App Links
+  
+  ---
+  
+  ## 2. Standard Deep Links
+  
+  Standard Deep Links use custom URL schemes to open specific application components.
+  
+  For example:
+  
+  ```text
+  app://myapp/products/cpu
+  ```
+  
+  This URL contains three main parts:
+  
+  | Component | Value | Description |
+  |---|---|---|
+  | Scheme | `app` | Defines the URL protocol. |
+  | Host | `myapp` | Identifies the URL host. |
+  | Path | `/products/cpu` | Identifies the requested content. |
+  
+  ### Configuring a Deep Link
+  
+  To make an Android application handle this URL, we need to configure an Intent Filter inside `AndroidManifest.xml`.
+  
+  ```xml
+  <activity android:name=".ProductsActivity">
+  
+      <intent-filter>
+          <action android:name="android.intent.action.VIEW" />
+  
+          <category android:name="android.intent.category.DEFAULT" />
+          <category android:name="android.intent.category.BROWSABLE" />
+  
+          <data
+              android:scheme="app"
+              android:host="myapp"
+              android:pathPrefix="/products/" />
+  
+      </intent-filter>
+  
+  </activity>
+  ```
+  
+  **Explanation:**
+  
+  - `android:name`: Specifies the Activity that handles the incoming link.
+  - `ACTION_VIEW`: Indicates that the Activity can display the requested content.
+  - `DEFAULT`: Allows the Activity to handle matching implicit Intents.
+  - `BROWSABLE`: Allows the Activity to be opened through links from browsers and other applications.
+  - `android:scheme`: Defines the required URL scheme.
+  - `android:host`: Defines the required URL host.
+  - `android:pathPrefix`: Matches URLs whose paths start with the specified prefix.
+  
+  With this configuration, Android can match URLs such as:
+  
+  ```text
+  app://myapp/products/cpu
+  app://myapp/products/keyboard
+  ```
+  
+  ### Handling Incoming Deep Links
+  
+  After configuring the Intent Filter, the Activity needs to process the incoming Intent and extract the requested information.
+  
+  ```java
+  public class ProductActivity extends AppCompatActivity {
+  
+      @Override
+      protected void onCreate(Bundle savedInstanceState) {
+          super.onCreate(savedInstanceState);
+          setContentView(R.layout.activity_planet);
+  
+          Intent intent = getIntent();
+  
+          String action = intent.getAction();
+          Uri data = intent.getData();
+  
+          if (Intent.ACTION_VIEW.equals(action) && data != null) {
+  
+              String productName = data.getLastPathSegment();
+  
+              if (productName.equals("cpu")) {
+                  // Retrieve and display product information.
+              }
+          }
+      }
+  }
+  ```
+  
+  **Understanding the code:**
+  
+  1. `getIntent()` retrieves the Intent that started the Activity.
+  2. `getAction()` retrieves the Intent action.
+  3. `getData()` retrieves the URL passed through the Intent.
+  4. `getLastPathSegment()` extracts the last part of the URL path.
+  
+  For the following URL:
+  
+  ```text
+  app://myapp/products/cpu
+  ```
+  
+  The result of:
+  
+  ```java
+  data.getLastPathSegment();
+  ```
+  
+  will be:
+  
+  ```text
+  cpu
+  ```
+  
+  The application can then use this value to identify and display the requested product.
+  
+  ---
+  
+  ## 3. Security Risks of Standard Deep Links
+  
+  One important security issue with custom URL schemes is that Android does not verify ownership of custom schemes.
+  
+  For example, a legitimate application might register:
+  
+  ```text
+  app://myapp/products/cpu
+  ```
+  
+  A malicious application can also register an Intent Filter using the same scheme and host.
+  
+  This can create a conflict between applications when Android tries to resolve the link. Depending on the device and user settings, Android may display an application chooser or use a selected handler.
+  
+  **Potential security risks include:**
+  
+  - A malicious application may receive links intended for another application.
+  - Sensitive information included in URLs may be exposed to an untrusted application.
+  - Users may be redirected to a fake application that imitates the legitimate one.
+  
+  This is why Android App Links are generally preferred when handling links associated with a website domain.
+  
+  ---
+  
+  ## 4. Android App Links
+  
+  Android App Links are a more secure form of Deep Linking that use verified HTTPS domains instead of custom URL schemes.
+  
+  For example:
+  
+  ```text
+  https://www.myapp.com/products/cpu
+  ```
+  
+  The corresponding Intent Filter looks like this:
+  
+  ```xml
+  <activity android:name=".ProductsActivity">
+  
+      <intent-filter android:autoVerify="true">
+  
+          <action android:name="android.intent.action.VIEW" />
+  
+          <category android:name="android.intent.category.DEFAULT" />
+          <category android:name="android.intent.category.BROWSABLE" />
+  
+          <data
+              android:scheme="https"
+              android:host="www.myapp.com"
+              android:pathPrefix="/products/" />
+  
+      </intent-filter>
+  
+  </activity>
+  ```
+  
+  Notice the following changes:
+  
+  - The scheme is now `https`.
+  - The host is the actual website domain.
+  - `android:autoVerify="true"` requests automatic domain verification.
+  
+  ### How Does Domain Verification Work?
+  
+  Android verifies the relationship between the application and the website using a file called:
+  
+  ```text
+  assetlinks.json
+  ```
+  
+  The website owner must host this file at:
+  
+  ```text
+  https://www.myapp.com/.well-known/assetlinks.json
+  ```
+  
+  The file contains information that connects the website domain to the Android application, including:
+  
+  - The application package name.
+  - The SHA-256 fingerprint of the application's signing certificate.
+  
+  Android uses this information to verify that the application is authorized to handle links associated with that domain.
+  
+  ### What Happens When a User Opens an App Link?
+  
+  - If the application is installed and domain verification succeeds, Android can open the link directly inside the application.
+  - If the application is not installed, the URL can open in a web browser, where the website can provide access to the content or direct the user to the application store.
+  - Other applications cannot normally claim the verified domain's App Links.
+  
+  Android App Links are supported starting with Android 6.0 (API level 23).
+  
+  **Important:** Domain verification does not automatically make the application secure. The application must still validate incoming data and enforce proper authorization.
+  
+  ---
+  
+  ## 5. Security Risks in Android App Links
+  
+  Even when an application uses verified Android App Links, improper input handling can still introduce security vulnerabilities.
+  
+  Consider the following URL:
+  
+  ```text
+  https://www.myapp.com/home?uid=50&token=ABC123
+  ```
+  
+  It contains two query parameters:
+  
+  - `uid`: Identifies a user.
+  - `token`: Represents an authentication-related value.
+  
+  Imagine that the application trusts these parameters without properly validating them.
+  
+  An attacker might create a modified URL:
+  
+  ```text
+  https://www.myapp.com/home?uid=100&token=ATTACKER_VALUE
+  ```
+  
+  If the application relies on the supplied values instead of performing proper authentication and authorization checks, this could lead to unauthorized access to another user's information.
+  
+  ### Security Recommendations
+  
+  - Validate all incoming URL parameters.
+  - Never trust user IDs or authorization values supplied through a Deep Link.
+  - Verify authentication and authorization on the backend.
+  - Avoid placing passwords, access tokens, or other sensitive information in URLs.
+  - Ensure that users can only access resources they are authorized to access.
+  
+  ---
+  
+  ## 6. Deep Links in Android Pentesting
+  
+  Deep Links are an important part of Android application security testing because they provide an entry point through which external applications and websites can interact with an application.
+  
+  ### Step 1: Inspect AndroidManifest.xml
+  
+  Look for Intent Filters containing:
+  
+  ```xml
+  <intent-filter>
+      <action android:name="android.intent.action.VIEW" />
+  
+      <category android:name="android.intent.category.BROWSABLE" />
+  
+      <data ... />
+  
+  </intent-filter>
+  ```
+  
+  Pay attention to:
+  
+  - Activities that handle Deep Links.
+  - Registered URL schemes and hosts.
+  - Allowed URL paths.
+  - Whether the Activity is exported.
+  - Whether the application uses custom schemes or verified App Links.
+  
+  ### Step 2: Analyze the Application Code
+  
+  Use JADX to inspect how incoming Intents and URLs are processed.
+  
+  Look for methods such as:
+  
+  ```java
+  getIntent()
+  getData()
+  getQueryParameter()
+  getLastPathSegment()
+  ```
+  
+  Check whether the application properly validates the received values before using them.
+  
+  ### Step 3: Test Deep Links Using ADB
+  
+  You can manually send a Deep Link to the application using ADB:
+  
+  ```bash
+  adb shell am start \
+    -a android.intent.action.VIEW \
+    -d "app://myapp/products/cpu"
+  ```
+  
+  This allows you to test how the application handles incoming URLs.
+  
+  ### Step 4: Test Input Validation
+  
+  Try different values in:
+  
+  - URL path segments.
+  - Query parameters.
+  - User IDs.
+  - Authentication tokens.
+  - External URLs.
+  
+  Check whether unexpected input can cause unauthorized access, expose sensitive information, or trigger unintended application functionality.
+  
+  **Note:** Successfully opening an exported Activity or triggering a Deep Link does not automatically indicate a vulnerability. You must identify and demonstrate a security impact.
+  
+  ---
+  
+  ## 7. Standard Deep Links vs. Android App Links
+  
+  | Feature | Standard Deep Links | Android App Links |
+  |---|---|---|
+  | URL Scheme | Custom scheme | HTTPS |
+  | Domain Verification | Not supported | Supported |
+  | Domain Ownership | Not verified | Verified through `assetlinks.json` |
+  | Application Conflicts | Possible | Reduced after successful verification |
+  | Security | Depends on implementation | Better domain association |
+  
+  ---
+  
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   </details>
 
 
@@ -5175,6 +5564,81 @@ Both mechanisms help maintain the security of an Android device.
 
   
 </details>
+
+
+
+
+
+---
+
+
+
+
+
+
+
+
+
+<details>
+  <summary>Setting Up The Testing Environment</summary>
+
+
+
+
+
+- <details>
+    <summary>Android Emulators</summary>
+
+
+
+
+
+
+
+
+
+
+
+  </details>
+
+
+
+
+
+- <details>
+    <summary>Android Debug Bridge</summary>
+  </details>
+
+
+
+
+- <details>
+    <summary>Application Penetration Testing - Methodology and Tools</summary>
+  </details>
+
+
+
+  
+
+
+
+
+
+  
+</details>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
