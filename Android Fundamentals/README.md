@@ -6665,6 +6665,15 @@ adb root
 ls -l /data/user_de/0/com.android.settings
 ```
 
+**`expected output`**
+
+```
+drwx------  5 1000 1000 ... com.android.settings
+```
+
+**` UID = 1000`** this is not the answer just example 
+
+
 ---
 
 ## **`Question 3`**
