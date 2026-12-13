@@ -6626,60 +6626,106 @@ Both mechanisms help maintain the security of an Android device.
 <details>
   <summary>Skills Assessment</summary>
 
-## install the app
 
-```
+
+# Android Fundamentals – Module Assessment
+
+This section contains the practical questions from the Android Fundamentals module, along with the commands, steps, and results used to solve them.
+
+---
+
+## Question 1 – Finding the Application's Home Directory
+
+**Task:** Install `myapp.apk` and identify its application data directory.
+
+### 1. Install the APK
+
+```bash
 adb install "C:\Users\Dell\Downloads\myapp.apk"
-
 ```
+
 
 <img width="1040" height="203" alt="image" src="https://github.com/user-attachments/assets/16eaf039-60cd-47f0-be45-be4a21b140aa" />
 
-## list third partiy packages :
+### 2. List Third-Party Applications
 
-```
+```bash
 adb shell pm list packages -3
 ```
+
+This command lists third-party applications installed on the emulator.
 
 <img width="938" height="187" alt="image" src="https://github.com/user-attachments/assets/c9f5999f-c7e4-473d-8b4c-85d9522b3eb3" />
 
 
-## Identifying the Application's Data Directory
+Find the package name of the target application:
 
+```text
+com.hackthebox.myapp
 ```
+
+### 3. Identify the Application's Data Directory
+
+```bash
 adb shell dumpsys package com.hackthebox.myapp | findstr dataDir
 ```
 
+The output shows the application's data directory.
+
+**Hint:** The expected answer format is `/data/data/********`.
+
+
 <img width="993" height="135" alt="image" src="https://github.com/user-attachments/assets/ae3b3984-0846-48af-b5f3-31d3fe9bacc5" />
 
-> hint say : Format: /data/data/********
+**Answer:**
 
-> ### **`Answer: `** /data/data/com.hackthebox.myapp
+```text
+/data/data/com.hackthebox.myapp
+```
 
 ---
 
-## second question : (rooted needed)
+## Question 2 – Finding an Application's UID
 
-```
+**Task:** Find the UID of the `com.android.settings` application by inspecting its directory permissions.
+
+### 1. Use a Rooted Emulator
+
+The lab requires access to the application's protected directory. Use an emulator that supports ADB root.
+
+```bash
 adb root
-ls -l /data/user_de/0/com.android.settings
 ```
 
-**`expected output`**
+### 2. Inspect the Application Directory
 
+```bash
+adb shell ls -l /data/user_de/0/com.android.settings
 ```
+
+The output should contain directory ownership information similar to:
+
+```text
 drwx------  5 1000 1000 ... com.android.settings
 ```
 
-**` UID = 1000`** this is not the answer just example 
+The numeric owner ID represents the directory owner's UID.
+
+**Note:** `1000` above is only an example, not the confirmed answer.
+
 
 
 ---
 
-## **`Question 3`**
+## Question 3 – Reading the Android Device Model
 
+**Task:** Develop an Android application that displays the value returned by `Build.MODEL`.
 
-**`MainActivity.java`**
+### 1. Create the Application
+
+Create a Native Android application using Java.
+
+### 2. Update `MainActivity.java`
 
 ```java
 package com.example.htb_module;
@@ -6705,64 +6751,103 @@ public class MainActivity extends AppCompatActivity {
 }
 ```
 
-<img width="971" height="402" alt="image" src="https://github.com/user-attachments/assets/452bd95a-46ca-48f6-abf6-5322c55f89cf" />
 
 
-**`the answer`**
 
-```
+
+### 3. Run the Application
+
+Deploy the application to the emulator and launch it.
+
+`Build.MODEL` returns the model identifier of the Android device running the application.
+
+**Answer:**
+
+```text
 sdk_gphone64_x86_64
 ```
 
+<img width="971" height="402" alt="image" src="https://github.com/user-attachments/assets/452bd95a-46ca-48f6-abf6-5322c55f89cf" />
+
+
+
 ---
 
-# **`Question 4`**
+## Question 4 – Signing and Installing an APK
 
+**Task:** Sign `myapp.apk`, install it, and launch the application to retrieve the message displayed on the screen.
 
-## **`if we try to install the app we can't because it's not signed `**
+### 1. Generate a Keystore (If Needed)
 
+A keystore can be generated using `keytool`:
 
-**`genrate key`**
-
-```
-keytool -genkey -v -keystore research.keystore -alias research_key -keyalg RSA -keysize 2048 -validity 10000
-```
-
-
-**`sign the apk`**
-
-```
-apksigner sign --ks ../key.keystore --out myapp-signed.apk myapp.apk
+```bash
+keytool -genkey -v -keystore research.keystore \
+-alias research_key -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-**`verify`**
+This creates a keystore containing the key used to sign the APK.
 
+**Note:** In this lab, I used the existing `key.keystore` file located in the parent directory.
+
+### 2. Sign the APK
+
+From the directory containing `myapp.apk`, run:
+
+```bash
+apksigner sign --ks ../key.keystore \
+--out myapp-signed.apk myapp.apk
 ```
+
+- `--ks`: Specifies the keystore file.
+- `--out`: Specifies the output signed APK.
+- `myapp.apk`: The original APK.
+
+### 3. Verify the Signature
+
+```bash
 apksigner verify --verbose myapp-signed.apk
 ```
-
 
 <img width="1133" height="237" alt="image" src="https://github.com/user-attachments/assets/3fa3d16e-2ed2-4a55-920c-9da1b18acd33" />
 
 
-## install the apk 
+The verification output confirmed that the APK was successfully signed using the V1, V2, and V3 signature schemes.
 
 
+
+
+### 4. Uninstall the Previous Version
+
+Before installing the signed APK, remove any previously installed version:
+
+```bash
+adb uninstall com.hackthebox.myapp
 ```
+
+### 5. Install the Signed APK
+
+```bash
 adb install myapp-signed.apk
 ```
+
+### 6. Launch the Application
+
+Open the application from the emulator's app launcher.
+
+Read the message displayed on the screen.
+
+**Answer:**
+
 
 <img width="722" height="768" alt="image" src="https://github.com/user-attachments/assets/71b2d1f8-7198-488a-9b05-2ce4085316e8" />
 
 
 
+---
 
   
 </details>
-
-
-
-
 
 
 
